@@ -27,6 +27,8 @@ interface Props {
   showPlayhead: boolean;
   /** Show finger numbers: suggested ones for generated scores, the file's own for imported MusicXML. */
   fingering?: boolean;
+  /** Memorizing: how visible each bar is (0–1). */
+  barVisibility?: number[] | null;
 }
 
 /** A bar's rectangle on the rendered sheet (pixels). */
@@ -62,7 +64,7 @@ function heatColor(score: number): string {
  * pages that scroll down as the music moves to the next system.
  */
 export const ScoreView = forwardRef<ScoreHandle, Props>(function ScoreView(
-  { song, heat, loop, onMeasureClick, showPlayhead, fingering = false },
+  { song, heat, loop, onMeasureClick, showPlayhead, fingering = false, barVisibility = null },
   ref,
 ) {
   const settings = useSettings();
@@ -324,6 +326,25 @@ export const ScoreView = forwardRef<ScoreHandle, Props>(function ScoreView(
             ),
           )}
         {ready &&
+          settings.sheetLetters &&
+          heads.map((h, i) => (
+            <span key={`l${i}`} className="score-letter" style={{ left: h.x + 7 * zoom, top: h.y + 4, fontSize: Math.round(10 * zoom + 1) }}>
+              {noteLabel(h.pitch, settings.nameStyle === 'octave' ? 'letter' : settings.nameStyle, song.keyFifths < 0)}
+            </span>
+          ))}
+        {ready &&
+          barVisibility?.map((v, i) =>
+            v >= 1 || !boxes[i]?.w ? null : (
+              <div
+                key={`m${i}`}
+                className="score-cover"
+                style={{ left: boxes[i].x, width: boxes[i].w, ...(page ? { top: boxes[i].y - 6, height: boxes[i].h + 12 } : { top: 0, bottom: 0 }), opacity: 1 - v }}
+              >
+                {v === 0 && <span>{song.measures[i]?.number || ''}</span>}
+              </div>
+            ),
+          )}
+        {ready &&
           marks.map((m, i) => {
             if (m.kind === 'wrong') {
               const p = locate(m.beat);
@@ -350,13 +371,6 @@ export const ScoreView = forwardRef<ScoreHandle, Props>(function ScoreView(
               />
             );
           })}
-        {ready &&
-          settings.sheetLetters &&
-          heads.map((h, i) => (
-            <span key={`l${i}`} className="score-letter" style={{ left: h.x + 7 * zoom, top: h.y + 4, fontSize: Math.round(10 * zoom + 1) }}>
-              {noteLabel(h.pitch, settings.nameStyle === 'octave' ? 'letter' : settings.nameStyle, song.keyFifths < 0)}
-            </span>
-          ))}
         {page && showPlayhead && ready && <div className="score-playhead page-head" ref={headRef} />}
       </div>
       {!page && showPlayhead && <div className="score-playhead" style={{ left: `${ANCHOR * 100}%` }} />}

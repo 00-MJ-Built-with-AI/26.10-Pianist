@@ -215,6 +215,36 @@ export class Session implements SessionContext {
     this.emit();
   }
 
+  private barListeners = new Set<(measure: number, clean: boolean) => void>();
+  /** The next bar to report on. */
+  private barDue = -1;
+
+  /** Called as each bar is finished: clean means every note was played and none were wrong (timing doesn't matter). */
+  onBar(l: (measure: number, clean: boolean) => void): () => void {
+    this.barListeners.add(l);
+    return () => this.barListeners.delete(l);
+  }
+
+  private checkBars(now: number, all = false): void {
+    if (this.barDue < 0) this.barDue = this.region.fromMeasure;
+    if (!this.barListeners.size) return;
+    const beat = this.controller.playhead(now);
+    while (this.barDue <= this.region.toMeasure) {
+      const m = this.song.measures[this.barDue];
+      const end = m.start + m.length;
+      if (!all && beat < end - 1e-6) return;
+      const notes = this.userNotes.filter((n) => n.measure === m.index);
+      const pending = notes.some((n) => this.marks[n.id] === NoteMark.Pending);
+      // The bar's last notes may still arrive a little late.
+      if (pending && !all && beat < end + 1) return;
+      this.barDue++;
+      if (!notes.length) continue;
+      const wrong = this.controller.extras().some((e) => e.beat >= m.start - 1e-6 && e.beat < end - 1e-6);
+      const clean = !pending && !wrong && !notes.some((n) => this.marks[n.id] === NoteMark.Missed);
+      this.barListeners.forEach((l) => l(m.index, clean));
+    }
+  }
+
   /** Bar the cursor is in. */
   currentMeasure(now: number): number {
     return measureIndexAt(this.song.measures, Math.max(this.region.startBeat, this.playhead(now)));
@@ -225,6 +255,7 @@ export class Session implements SessionContext {
     if (this.status !== 'running') return;
     const m = Math.max(this.region.fromMeasure, Math.min(this.region.toMeasure, index));
     const beat = this.song.measures[m].start;
+    this.barDue = m;
     piano.stopAll('accomp');
     piano.stopAll('guide');
     this.controller.seek(beat, now);
@@ -256,6 +287,7 @@ export class Session implements SessionContext {
   }
 
   private restart(now: number) {
+    this.barDue = this.region.fromMeasure;
     piano.stopAll('accomp');
     for (const n of this.userNotes) this.marks[n.id] = NoteMark.Pending;
     this.clock.bps = this.targetBps;
@@ -335,6 +367,7 @@ export class Session implements SessionContext {
       }
     }
     this.controller.update(now);
+    this.checkBars(now);
     // Piano Roll with lives: the game ends when they run out.
     if (this.controller.judgments()?.gameOver) {
       this.message = 'Game over';
@@ -356,6 +389,7 @@ export class Session implements SessionContext {
   }
 
   private completePass(now: number) {
+    this.checkBars(now, true);
     const acc = this.controller.accuracy() ?? 0;
     const clean = acc >= this.tuning.cleanPass;
     this.passes.push({ accuracy: acc, rate: this.rate, durationSec: (now - this.passStart) / 1000, clean });
@@ -475,6 +509,7 @@ export class Session implements SessionContext {
   }
 
   private finish(now: number, completed: boolean) {
+    if (completed) this.checkBars(now, true);
     this.status = 'finished';
     this.releaseExpectation();
     this.clock.pause(now);

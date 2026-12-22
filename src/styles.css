@@ -3007,3 +3007,174 @@ button,
   height: 100%;
   background: var(--accent);
 }
+
+/* ---------- catalog */
+
+.catalog-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg2);
+}
+
+.catalog-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.catalog-list li:first-child {
+  border-top: 0;
+}
+
+.catalog-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.catalog-open:hover b {
+  color: var(--accent);
+}
+
+.catalog-open .level {
+  flex: 0 0 96px;
+  text-align: center;
+}
+
+.catalog-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.catalog-size {
+  white-space: nowrap;
+}
+
+.catalog-saved {
+  color: var(--green);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .catalog-open {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .catalog-title {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .catalog-open .level {
+    flex: none;
+  }
+
+  .catalog-list li > a {
+    display: none;
+  }
+}
+
+/* ---------- memorize */
+
+.score-cover {
+  position: absolute;
+  background: var(--score-bg);
+  pointer-events: none;
+  transition: opacity 0.4s;
+  box-sizing: border-box;
+  border-left: 1px solid var(--line);
+}
+
+.score-cover span {
+  position: absolute;
+  left: 6px;
+  top: 45%;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.memo-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 640px) {
+  .memo-strip {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+
+  .memo-strip .memo-bars {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+.memo-count {
+  white-space: nowrap;
+}
+
+.memo-bars {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 1px;
+  height: 18px;
+}
+
+.memo-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--bg3);
+  cursor: pointer;
+}
+
+.memo-bar:hover {
+  outline: 1px solid var(--text);
+}
+
+.memo-bar.m1 {
+  background: color-mix(in srgb, var(--green) 30%, var(--bg3));
+}
+
+.memo-bar.m2 {
+  background: color-mix(in srgb, var(--green) 60%, var(--bg3));
+}
+
+.memo-bar.m3 {
+  background: var(--green);
+}
+
+.simple-status {
+  white-space: nowrap;
+}
+
+/* ---------- sync */
+
+.sync-btn.attention {
+  border-color: var(--accent);
+  color: var(--accent);
+}

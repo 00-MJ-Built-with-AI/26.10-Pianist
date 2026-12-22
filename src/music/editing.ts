@@ -35,7 +35,10 @@ export function docFromSong(song: Song): EditDoc {
   };
 }
 
-export function songFromDoc(doc: EditDoc, base: Pick<Song, 'id' | 'source' | 'level' | 'createdAt'>): Song {
+export function songFromDoc(doc: EditDoc, base: Pick<Song, 'id' | 'source' | 'level' | 'createdAt'> & Partial<Pick<Song, 'measures' | 'timeSig' | 'timeChanges' | 'credit' | 'totalBeats'>>): Song {
+  // A piece that changes metre keeps its bars, unless the time signature or length was edited.
+  const sameBars =
+    base.timeChanges && base.timeSig?.join() === doc.timeSig.join() && doc.notes.every((n) => n.start + n.dur <= (base.totalBeats ?? 0) + 1e-6);
   const song = finalizeSong({
     id: base.id,
     title: doc.title.trim() || 'Untitled',
@@ -47,8 +50,11 @@ export function songFromDoc(doc: EditDoc, base: Pick<Song, 'id' | 'source' | 'le
     pickup: doc.pickup,
     notes: doc.notes.map(({ pitch, start, dur, hand, velocity, spell }) => ({ pitch, start, dur, hand, velocity, spell })),
     source: base.source,
+    measures: sameBars ? base.measures : undefined,
     createdAt: base.createdAt ?? Date.now(),
   });
+  if (sameBars) song.timeChanges = base.timeChanges;
+  if (base.credit) song.credit = base.credit;
   song.scoreXml = songToMusicXml(song);
   return song;
 }

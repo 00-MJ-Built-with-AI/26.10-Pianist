@@ -41,7 +41,8 @@ function serviceWorker(): Plugin {
         ...Object.keys(bundle)
           .filter((f) => f !== 'version.json')
           .map((f) => `/${f}`),
-        ...publicFiles().filter((f) => !f.endsWith('LICENSE') && !f.endsWith('NOTICE')),
+        // Catalog pieces are fetched when opened (and then kept with the user's songs); only their list is needed offline.
+        ...publicFiles().filter((f) => !f.endsWith('LICENSE') && !f.endsWith('NOTICE') && !(f.startsWith('/catalog/') && f !== '/catalog/index.json')),
       ];
       const version = BUILD_ID;
       this.emitFile({

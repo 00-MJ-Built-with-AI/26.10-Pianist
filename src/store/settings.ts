@@ -96,6 +96,8 @@ export interface Settings {
   headphones: boolean;
   /** Show the on-screen piano keyboard. */
   showKeyboard: boolean;
+  /** The player shows only the piece, Start, hands and tempo; the rest is behind More. */
+  simpleView: boolean;
   /** Note names next to the notes on the sheet music. */
   sheetLetters: boolean;
   /** What the labels on the keys show: note names, the computer keys that play them, or both. */
@@ -167,6 +169,7 @@ const DEFAULTS: Settings = {
   micSensitivity: 0.5,
   headphones: false,
   showKeyboard: true,
+  simpleView: false,
   sheetLetters: false,
   keyLabelSource: 'note',
   modes: DEFAULT_MODE_OPTIONS,
@@ -265,6 +268,12 @@ export function updateSettings(patch: Partial<Settings>): void {
   } catch {
     // Private mode or full storage: settings last for this visit only.
   }
+  listeners.forEach((l) => l());
+}
+
+/** Reads the saved settings again (after a sync changed them). */
+export function reloadSettings(): void {
+  current = load();
   listeners.forEach((l) => l());
 }
 

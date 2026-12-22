@@ -28,6 +28,8 @@ export interface StageFrame {
   fingersOnKeys?: boolean;
   /** Read-ahead challenge: notes fade out before the line, or only appear near it. */
   reading?: 'off' | 'fade' | 'late';
+  /** Memorizing: how visible each bar's notes are (0–1) until they are played. */
+  barVisibility?: number[] | null;
 }
 
 /** How the keyboard and falling notes look. */
@@ -367,6 +369,10 @@ export class Stage {
       if (user && f.reading && f.reading !== 'off' && mark === NoteMark.Pending && n.start > f.beat) {
         const d = (n.start - f.beat) * (ppb / fallH);
         alpha *= f.reading === 'fade' ? Math.min(1, Math.max(0, (d - 0.12) / 0.25)) : Math.min(1, Math.max(0, (0.45 - d) / 0.12));
+        if (alpha <= 0.01) continue;
+      }
+      if (user && f.barVisibility && mark === NoteMark.Pending) {
+        alpha *= f.barVisibility[n.measure] ?? 1;
         if (alpha <= 0.01) continue;
       }
       ctx.globalAlpha = alpha;

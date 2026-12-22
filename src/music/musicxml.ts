@@ -1,29 +1,99 @@
 import { spell } from './pitch';
 import type { Hand, Song } from './types';
 
-/** Divisions per quarter note. The generated score is quantized to a sixteenth-note grid. */
-export const DIVISIONS = 4;
+/**
+ * Divisions per quarter note: fine enough for thirty-seconds and triplets. Each beat of each hand is
+ * written on the simplest grid its notes fit: sixteenths, triplets (or sextuplets), or thirty-seconds.
+ */
+export const DIVISIONS = 24;
 
 const NOTE_TYPES: Array<[units: number, type: string, dots: number]> = [
-  [16, 'whole', 0],
-  [12, 'half', 1],
-  [8, 'half', 0],
-  [6, 'quarter', 1],
-  [4, 'quarter', 0],
-  [3, 'eighth', 1],
-  [2, 'eighth', 0],
-  [1, '16th', 0],
+  [96, 'whole', 0],
+  [72, 'half', 1],
+  [48, 'half', 0],
+  [36, 'quarter', 1],
+  [24, 'quarter', 0],
+  [18, 'eighth', 1],
+  [12, 'eighth', 0],
+  [9, '16th', 1],
+  [6, '16th', 0],
+  [3, '32nd', 0],
 ];
 
-function decompose(units: number): Array<[number, string, number]> {
+/** Written inside a triplet (three in the time of two). */
+const TRIPLET_TYPES: Array<[units: number, type: string, dots: number]> = [
+  [16, 'quarter', 0],
+  [12, 'eighth', 1],
+  [8, 'eighth', 0],
+  [4, '16th', 0],
+];
+
+function decompose(units: number, types = NOTE_TYPES): Array<[number, string, number]> {
   const parts: Array<[number, string, number]> = [];
   let left = units;
   while (left > 0) {
-    const t = NOTE_TYPES.find(([u]) => u <= left)!;
+    const t = types.find(([u]) => u <= left);
+    if (!t) break;
     parts.push(t);
     left -= t[0];
   }
   return parts;
+}
+
+interface Bar {
+  start: number; // units
+  end: number;
+  number: number;
+}
+
+/** How each beat of one hand is subdivided. */
+class BeatGrid {
+  private steps = new Map<string, number>();
+
+  constructor(
+    private bars: Bar[],
+    onsets: number[], // exact, in units
+  ) {
+    const inside = new Map<string, number[]>();
+    for (const x of onsets) {
+      const c = this.cell(x);
+      const at = x - c.start;
+      const list = inside.get(c.key);
+      if (list) list.push(at);
+      else inside.set(c.key, [at]);
+    }
+    const fits = (xs: number[], step: number) => xs.every((x) => Math.abs(x - Math.round(x / step) * step) <= 0.75);
+    for (const [key, xs] of inside) this.steps.set(key, [6, 8, 4, 3].find((step) => fits(xs, step)) ?? 6);
+  }
+
+  /** The beat a position is in. Beats of a pickup bar are counted from its end. */
+  cell(x: number): { key: string; start: number; end: number } {
+    let lo = 0;
+    let hi = this.bars.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (this.bars[mid].start <= x + 0.75) lo = mid;
+      else hi = mid - 1;
+    }
+    const bar = this.bars[lo];
+    const origin = bar.number === 0 ? bar.end - Math.ceil((bar.end - bar.start) / DIVISIONS) * DIVISIONS : bar.start;
+    const i = Math.floor((x - origin + 0.75) / DIVISIONS);
+    return { key: `${lo}|${i}`, start: origin + i * DIVISIONS, end: origin + (i + 1) * DIVISIONS };
+  }
+
+  stepAt(x: number): number {
+    return this.steps.get(this.cell(x).key) ?? 6;
+  }
+
+  snap(x: number): number {
+    const c = this.cell(x);
+    const step = this.stepAt(x);
+    return c.start + Math.round((x - c.start) / step) * step;
+  }
+
+  isTriplet(x: number): boolean {
+    return this.stepAt(x) === 8 || this.stepAt(x) === 4;
+  }
 }
 
 interface ChordEvent {
@@ -39,12 +109,12 @@ interface Piece extends ChordEvent {
 }
 
 /** Turns one hand's notes into a single-voice chord sequence (later onsets cut earlier chords short). */
-function chordEvents(song: Song, hand: Hand): ChordEvent[] {
+function chordEvents(song: Song, hand: Hand, grid: BeatGrid): ChordEvent[] {
   const groups = new Map<number, { pitches: Set<number>; end: number; hints: Map<number, 'sharp' | 'flat'> }>();
   for (const n of song.notes) {
     if (n.hand !== hand) continue;
-    const start = Math.round(n.start * DIVISIONS);
-    const end = Math.max(start + 1, Math.round((n.start + n.dur) * DIVISIONS));
+    const start = grid.snap(n.start * DIVISIONS);
+    const end = Math.max(start + grid.stepAt(start), grid.snap((n.start + n.dur) * DIVISIONS));
     let g = groups.get(start);
     if (g) {
       g.pitches.add(n.pitch);
@@ -63,6 +133,45 @@ function chordEvents(song: Song, hand: Hand): ChordEvent[] {
   });
 }
 
+/** One written note or rest length; in a triplet, `cell` is the beat it belongs to. */
+interface Written {
+  units: number;
+  type: string;
+  dots: number;
+  at: number;
+  cell?: { start: number; end: number };
+}
+
+/** Splits a span into written lengths: whole beats of triplets on their own, everything else merged. */
+function writtenSpan(start: number, end: number, grid: BeatGrid): Written[] {
+  const out: Written[] = [];
+  const plain = (a: number, b: number) => {
+    let at = a;
+    for (const [units, type, dots] of decompose(b - a)) {
+      out.push({ units, type, dots, at });
+      at += units;
+    }
+  };
+  let from = start;
+  let x = start;
+  while (x < end) {
+    const c = grid.cell(x);
+    const to = Math.min(end, c.end);
+    if (grid.isTriplet(x)) {
+      if (x > from) plain(from, x);
+      let at = x;
+      for (const [units, type, dots] of decompose(to - x, TRIPLET_TYPES)) {
+        out.push({ units, type, dots, at, cell: c });
+        at += units;
+      }
+      from = to;
+    }
+    x = to;
+  }
+  if (end > from) plain(from, end);
+  return out;
+}
+
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -73,23 +182,24 @@ export interface XmlOptions {
 }
 
 export function songToMusicXml(song: Song, opts: XmlOptions = {}): string {
-  const fingerAt = new Map<string, number>();
-  if (opts.fingering) {
-    for (const n of song.notes) {
-      const f = opts.fingering.get(n.id);
-      if (f) fingerAt.set(`${n.hand}|${Math.round(n.start * DIVISIONS)}|${n.pitch}`, f);
-    }
-  }
-  const bars = song.measures.map((m) => ({
+  const bars: Bar[] = song.measures.map((m) => ({
     start: Math.round(m.start * DIVISIONS),
     end: Math.round((m.start + m.length) * DIVISIONS),
     number: m.number,
   }));
+  const grids = (['R', 'L'] as Hand[]).map((h) => new BeatGrid(bars, song.notes.filter((n) => n.hand === h).map((n) => n.start * DIVISIONS)));
+  const fingerAt = new Map<string, number>();
+  if (opts.fingering) {
+    for (const n of song.notes) {
+      const f = opts.fingering.get(n.id);
+      if (f) fingerAt.set(`${n.hand}|${grids[n.hand === 'R' ? 0 : 1].snap(n.start * DIVISIONS)}|${n.pitch}`, f);
+    }
+  }
 
-  const piecesByStaff = (['R', 'L'] as Hand[]).map((hand) => {
+  const piecesByStaff = (['R', 'L'] as Hand[]).map((hand, hi) => {
     const perBar: Piece[][] = bars.map(() => []);
     let bi = 0;
-    for (const ev of chordEvents(song, hand)) {
+    for (const ev of chordEvents(song, hand, grids[hi])) {
       while (bi < bars.length - 1 && bars[bi].end <= ev.start) bi++;
       let s = ev.start;
       let b = bi;
@@ -120,6 +230,7 @@ export function songToMusicXml(song: Song, opts: XmlOptions = {}): string {
   out.push('<part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>');
   out.push('<part id="P1">');
 
+  const times = new Map((song.timeChanges ?? []).map((t) => [t.measure, t.timeSig]));
   bars.forEach((bar, bi) => {
     const implicit = bar.number === 0 ? ' implicit="yes"' : '';
     out.push(`<measure number="${bar.number}"${implicit}>`);
@@ -137,8 +248,21 @@ export function songToMusicXml(song: Song, opts: XmlOptions = {}): string {
           `<sound tempo="${Math.round(song.bpm)}"/></direction>`,
       );
     }
+    const change = bi > 0 ? times.get(bi) : undefined;
+    if (change) out.push(`<attributes><time><beats>${change[0]}</beats><beat-type>${change[1]}</beat-type></time></attributes>`);
     [0, 1].forEach((si) => {
       const staff = si + 1;
+      const grid = grids[si];
+      const tupletTags = (w: Written) => ({
+        mod: w.cell ? '<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>' : '',
+        mark: !w.cell
+          ? ''
+          : w.at === w.cell.start
+            ? '<tuplet type="start" bracket="yes"/>'
+            : w.at + w.units === w.cell.end
+              ? '<tuplet type="stop"/>'
+              : '',
+      });
       const voice = si === 0 ? 1 : 5;
       if (si === 1) out.push(`<backup><duration>${bar.end - bar.start}</duration></backup>`);
       const pieces = piecesByStaff[si][bi];
@@ -152,35 +276,39 @@ export function songToMusicXml(song: Song, opts: XmlOptions = {}): string {
           );
         }
       };
-      const rest = (units: number, measureRest: boolean) => {
+      const rest = (from: number, to: number, measureRest: boolean) => {
+        const units = to - from;
         if (measureRest) {
           out.push(
             `<note><rest measure="yes"/><duration>${units}</duration><voice>${voice}</voice><staff>${staff}</staff></note>`,
           );
           return;
         }
-        for (const [u, type, dots] of decompose(units)) {
+        for (const w of writtenSpan(from, to, grid)) {
+          const t = tupletTags(w);
           out.push(
-            `<note><rest/><duration>${u}</duration><voice>${voice}</voice><type>${type}</type>` +
-              `${'<dot/>'.repeat(dots)}<staff>${staff}</staff></note>`,
+            `<note><rest/><duration>${w.units}</duration><voice>${voice}</voice><type>${w.type}</type>` +
+              `${'<dot/>'.repeat(w.dots)}${t.mod}<staff>${staff}</staff>${t.mark ? `<notations>${t.mark}</notations>` : ''}</note>`,
           );
         }
       };
       if (pieces.length === 0) {
         emitMarks(bar.end);
-        rest(bar.end - bar.start, true);
+        rest(bar.start, bar.end, true);
         return;
       }
       let cursor = bar.start;
       for (const p of pieces) {
         if (p.start > cursor) {
           emitMarks(cursor);
-          rest(p.start - cursor, false);
+          rest(cursor, p.start, false);
           cursor = p.start;
         }
         emitMarks(p.start);
-        const parts = decompose(p.end - p.start);
-        parts.forEach(([u, type, dots], k) => {
+        const parts = writtenSpan(p.start, p.end, grid);
+        parts.forEach((w, k) => {
+          const { units: u, type, dots } = w;
+          const tuplet = tupletTags(w);
           const tieStop = k > 0 || p.tieFrom;
           const tieStart = k < parts.length - 1 || p.tieTo;
           p.pitches.forEach((pitch, ci) => {
@@ -194,8 +322,8 @@ export function songToMusicXml(song: Song, opts: XmlOptions = {}): string {
               : '';
             out.push(
               `<note>${ci > 0 ? '<chord/>' : ''}<pitch><step>${sp.step}</step>${alter}<octave>${sp.octave}</octave></pitch>` +
-                `<duration>${u}</duration>${ties}<voice>${voice}</voice><type>${type}</type>${'<dot/>'.repeat(dots)}` +
-                `<staff>${staff}</staff>${tied || technical ? `<notations>${tied}${technical}</notations>` : ''}</note>`,
+                `<duration>${u}</duration>${ties}<voice>${voice}</voice><type>${type}</type>${'<dot/>'.repeat(dots)}${tuplet.mod}` +
+                `<staff>${staff}</staff>${tied || technical || (tuplet.mark && ci === 0) ? `<notations>${tied}${ci === 0 ? tuplet.mark : ''}${technical}</notations>` : ''}</note>`,
             );
           });
         });
@@ -203,7 +331,7 @@ export function songToMusicXml(song: Song, opts: XmlOptions = {}): string {
       }
       if (cursor < bar.end) {
         emitMarks(cursor);
-        rest(bar.end - cursor, false);
+        rest(cursor, bar.end, false);
       }
       emitMarks(bar.end);
     });

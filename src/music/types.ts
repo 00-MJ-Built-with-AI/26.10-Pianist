@@ -26,7 +26,7 @@ export interface DynamicMark {
   mark: string; // pp, p, mp, mf, f, ff
 }
 
-export type SongSource = 'builtin' | 'midi' | 'musicxml' | 'recording' | 'audio';
+export type SongSource = 'builtin' | 'catalog' | 'midi' | 'musicxml' | 'recording' | 'audio';
 
 export interface Song {
   id: string;
@@ -42,6 +42,10 @@ export interface Song {
   totalBeats: number;
   dynamics: DynamicMark[];
   source: SongSource;
+  /** Where a new time signature starts (index into measures), for pieces that change metre. */
+  timeChanges?: Array<{ measure: number; timeSig: [number, number] }>;
+  /** Where a catalog piece comes from. */
+  credit?: { text: string; url: string };
   /** MusicXML rendered on the staff. Generated for built-in, MIDI and recorded songs. */
   scoreXml?: string;
   createdAt?: number;

@@ -67,6 +67,18 @@ export async function writeAll(dbName: string, storeName: string, records: unkno
   });
 }
 
+export async function deleteRecords(dbName: string, storeName: string, keys: string[]): Promise<void> {
+  if (!keys.length) return;
+  const db = await openDb(dbName);
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    const s = tx.objectStore(storeName);
+    for (const k of keys) s.delete(k);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
 export { SHARED_DB };
 
 /* ---- songs the player added */

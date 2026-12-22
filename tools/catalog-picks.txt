@@ -1,0 +1,106 @@
+# id | level 1-5 | title | composer | opus | tempo (quarters/min, blank = the file's) | bars to keep, or "beats a-b,c-d"
+191|2|Rondo in C|Ignaz Pleyel|||
+192|2|Rondo in C|Johann Vanhal|Op. 42 No. 1||
+2156|2|The Harebell|William Smallwood|||
+1612|2|Minuet in A minor|From the Notebook for Anna Magdalena Bach|BWV Anh. 120||
+1613|2|Minuet in C minor|From the Notebook for Anna Magdalena Bach|BWV Anh. 121||
+2032|2|Morning Prayer|Pyotr Tchaikovsky|Op. 39 No. 1||
+2080|2|Old French Song|Pyotr Tchaikovsky|Op. 39 No. 16||
+1010|2|Gib dich zufrieden (chorale)|J. S. Bach|BWV 512||
+2106|2|Ermuntre dich, mein schwacher Geist|J. S. Bach|BWV 454||
+2009|2|Gott, wie groß ist deine Güte|J. S. Bach|BWV 462||
+202|2|La Candeur|Friedrich Burgmüller|Op. 100 No. 1|126|1-15,17-23
+203|3|Arabesque|Friedrich Burgmüller|Op. 100 No. 2|126|1-9,11-26,28-33
+214|3|Innocence|Friedrich Burgmüller|Op. 100 No. 5||1-7,9-17
+215|3|Progrès|Friedrich Burgmüller|Op. 100 No. 6||
+216|3|Le Courant Limpide|Friedrich Burgmüller|Op. 100 No. 7||
+217|3|La Gracieuse|Friedrich Burgmüller|Op. 100 No. 8||
+218|3|La Pastorale|Friedrich Burgmüller|Op. 100 No. 3||
+219|3|La Petite Réunion|Friedrich Burgmüller|Op. 100 No. 4||
+220|4|La Chasse|Friedrich Burgmüller|Op. 100 No. 9||
+221|3|Tendre Fleur|Friedrich Burgmüller|Op. 100 No. 10||
+222|3|La Bergeronnette|Friedrich Burgmüller|Op. 100 No. 11||1-21,23-30
+223|4|L'Adieu|Friedrich Burgmüller|Op. 100 No. 12||
+224|3|Consolation|Friedrich Burgmüller|Op. 100 No. 13||1-22,24-27
+227|4|Ballade|Friedrich Burgmüller|Op. 100 No. 15||
+228|3|Douce Plainte|Friedrich Burgmüller|Op. 100 No. 16||1-7,9-16,18-18
+229|4|La Babillarde|Friedrich Burgmüller|Op. 100 No. 17||1-29,31-35
+230|4|Inquiétude|Friedrich Burgmüller|Op. 100 No. 18||1-23,25-31
+1016|3|Polonaise in G minor|From the Notebook for Anna Magdalena Bach|BWV Anh. 119|80|
+1013|3|Polonaise in F|From the Notebook for Anna Magdalena Bach|BWV Anh. 117|80|
+1615|3|Polonaise in D minor|From the Notebook for Anna Magdalena Bach|BWV Anh. 128||
+1614|3|March in E-flat|From the Notebook for Anna Magdalena Bach|BWV Anh. 127||
+1806|3|March of the Wooden Soldiers|Pyotr Tchaikovsky|Op. 39 No. 5|120|
+98|3|Sonatina in B-flat|G. F. Handel|HWV 585|100|
+208|3|Siciliano|August Eberhard Müller|||
+679|3|La Native|Anonymous|||
+677|3|La Dorset|Paolo Spagnoletti||140|
+354|3|Of Foreign Lands and Peoples|Robert Schumann|Op. 15 No. 1||
+232|3|Sonatina in C, 1st movement|Friedrich Kuhlau|Op. 20 No. 1||
+233|3|Sonatina in C, 2nd movement|Friedrich Kuhlau|Op. 20 No. 1||
+234|4|Sonatina in C, 3rd movement|Friedrich Kuhlau|Op. 20 No. 1||
+2068|3|Eight-Measure Exercise No. 7|Carl Czerny|Op. 821 No. 7||
+2077|3|Eight-Measure Exercise No. 12|Carl Czerny|Op. 821 No. 12||
+2072|3|Eight-Measure Exercise No. 9|Carl Czerny|Op. 821 No. 9||
+2067|3|Eight-Measure Exercise No. 6|Carl Czerny|Op. 821 No. 6||
+2061|4|Eight-Measure Exercise No. 2|Carl Czerny|Op. 821 No. 2||
+2069|4|Eight-Measure Exercise No. 8|Carl Czerny|Op. 821 No. 8||
+2060|4|Eight-Measure Exercise No. 1|Carl Czerny|Op. 821 No. 1||
+2062|4|Eight-Measure Exercise No. 3|Carl Czerny|Op. 821 No. 3||
+2085|4|Eight-Measure Exercise No. 19|Carl Czerny|Op. 821 No. 19||
+776|3|Sonata No. 20 in G, 1st movement|Ludwig van Beethoven|Op. 49 No. 2|126|
+777|3|Sonata No. 20 in G, 2nd movement|Ludwig van Beethoven|Op. 49 No. 2|116|
+912|4|Sonata No. 19 in G minor, 1st movement|Ludwig van Beethoven|Op. 49 No. 1|66|
+931|4|Für Elise (complete)|Ludwig van Beethoven|WoO 59||beats 0-11,12-33,34.5-999
+904|4|Minuet in E-flat|Ludwig van Beethoven|WoO 82||
+295|4|Pathétique Sonata, 2nd movement|Ludwig van Beethoven|Op. 13||
+296|5|Pathétique Sonata, 3rd movement|Ludwig van Beethoven|Op. 13|184|
+1211|5|Sonata No. 1 in F minor, 1st movement|Ludwig van Beethoven|Op. 2 No. 1||
+1276|4|Sonata No. 1 in F minor, 3rd movement|Ludwig van Beethoven|Op. 2 No. 1||
+993|5|Sonata No. 6 in F, 2nd movement|Ludwig van Beethoven|Op. 10 No. 2||
+994|5|Sonata No. 6 in F, 3rd movement|Ludwig van Beethoven|Op. 10 No. 2||
+956|4|Sonata No. 25 in G, 2nd movement|Ludwig van Beethoven|Op. 79||
+909|5|Sonata No. 27 in E minor, 2nd movement|Ludwig van Beethoven|Op. 90||
+614|4|Sonata in A, K. 331: Theme|W. A. Mozart|K. 331||
+615|4|Sonata in A, K. 331: Variation 1|W. A. Mozart|K. 331||
+617|5|Sonata in A, K. 331: Variation 3|W. A. Mozart|K. 331||
+618|5|Sonata in A, K. 331: Variation 4|W. A. Mozart|K. 331||
+356|5|Sonata in C minor, 1st movement|W. A. Mozart|K. 457||
+358|5|Sonata in C minor, 3rd movement|W. A. Mozart|K. 457||
+239|5|Gigue in G|W. A. Mozart|K. 574||
+468|4|Prelude in E minor|Frédéric Chopin|Op. 28 No. 4||
+472|4|Prelude in C minor|Frédéric Chopin|Op. 28 No. 20||
+511|4|Waltz in B minor|Frédéric Chopin|Op. 69 No. 2|138|1-63,65-145
+743|5|Revolutionary Étude|Frédéric Chopin|Op. 10 No. 12||
+508|5|Étude in A minor|Frédéric Chopin|Op. 10 No. 2||
+1693|5|Fantaisie-Impromptu|Frédéric Chopin|Op. 66||
+37|4|Gymnopédie No. 1|Erik Satie||72|1-39,1-31,40-47
+38|4|Gymnopédie No. 2|Erik Satie||72|
+39|4|Gymnopédie No. 3|Erik Satie||72|
+504|4|Träumerei|Robert Schumann|Op. 15 No. 7|66|
+372|4|Perfect Happiness|Robert Schumann|Op. 15 No. 5||
+1741|4|Venetian Boat Song|Felix Mendelssohn|Op. 30 No. 6|75|
+592|5|Song Without Words "Volkslied"|Felix Mendelssohn|Op. 53 No. 5||
+1744|5|Song Without Words|Felix Mendelssohn|Op. 85 No. 1|66|
+1023|4|Moment Musical No. 3|Franz Schubert|D. 780 No. 3||
+1551|5|Impromptu in E-flat|Franz Schubert|D. 899 No. 2||
+794|4|Waltz in A-flat|Johannes Brahms|Op. 39 No. 15||
+2164|4|Waltz in G|Johannes Brahms|Op. 39 No. 10|138|
+535|5|Intermezzo in A|Johannes Brahms|Op. 118 No. 2|66|
+1057|4|Gondellied|Dora Pejačević|Op. 4|80|
+1171|5|The Seasons: January|Pyotr Tchaikovsky|Op. 37a No. 1||
+1398|5|The Seasons: February|Pyotr Tchaikovsky|Op. 37a No. 2|112|
+803|5|The Seasons: August|Pyotr Tchaikovsky|Op. 37a No. 8||
+1777|5|Arabesque No. 1|Claude Debussy||120|
+1778|5|Clair de Lune|Claude Debussy||72|
+1888|5|In the Hall of the Mountain King|Edvard Grieg|Op. 46 No. 4||
+2014|5|March of the Dwarfs|Edvard Grieg|Op. 54 No. 3||
+1029|5|Étude in C-sharp minor|Alexander Scriabin|Op. 2 No. 1||
+263|5|The Entertainer|Scott Joplin|||
+23|5|Maple Leaf Rag|Scott Joplin||92|
+352|5|The Easy Winners|Scott Joplin||76|
+1540|5|Elite Syncopations|Scott Joplin||76|
+465|5|Sunflower Slow Drag|Scott Joplin|||
+1899|5|Pineapple Rag|Scott Joplin|||
+626|5|The Stars and Stripes Forever|John Philip Sousa||220|
+625|5|The Liberty Bell March|John Philip Sousa||180|

@@ -30,6 +30,8 @@ import { useSettings, loadPref } from './store/settings';
 import { InputBar } from './ui/InputBar';
 import { InstallButton } from './ui/InstallButton';
 import { ProfileMenu } from './ui/ProfileMenu';
+import { SyncButton } from './ui/SyncPanel';
+import { SYNCED_EVENT, syncSoon } from './sync/sync';
 import { UpdateBadge } from './ui/UpdateBadge';
 import { Library, type Queue } from './ui/Library';
 import type { PlayerPreset } from './ui/Player';
@@ -45,10 +47,11 @@ const Exercises = lazy(() => import('./ui/Exercises').then((m) => ({ default: m.
 const Editor = lazy(() => import('./ui/Editor').then((m) => ({ default: m.Editor })));
 const EarTraining = lazy(() => import('./ui/EarTraining').then((m) => ({ default: m.EarTraining })));
 const Checkup = lazy(() => import('./ui/Checkup').then((m) => ({ default: m.Checkup })));
+const Catalog = lazy(() => import('./ui/Catalog').then((m) => ({ default: m.Catalog })));
 const Exam = lazy(() => import('./ui/Exam').then((m) => ({ default: m.Exam })));
 const loading = <div className="loading muted">Loading…</div>;
 
-type Tab = 'library' | 'exercises' | 'progress' | 'settings';
+type Tab = 'library' | 'catalog' | 'exercises' | 'progress' | 'settings';
 
 type View =
   | { name: Tab | 'record' | 'checkup' | 'exam' }
@@ -67,7 +70,7 @@ export function App() {
   const settings = useSettings();
   const builtin = useMemo(() => builtinSongs(), []);
 
-  const refresh = useCallback(async () => {
+  const load = useCallback(async () => {
     try {
       const [songs, b, cols, hist, d] = await Promise.all([listSongs(), listBests(), listCollections(), listSessions(300), listDays()]);
       setMine(songs);
@@ -80,9 +83,27 @@ export function App() {
     }
   }, []);
 
+  /** After any change: read everything again, and sync it when that is switched on. */
+  const refresh = useCallback(async () => {
+    await load();
+    syncSoon();
+  }, [load]);
+
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void load();
+    syncSoon(500);
+    const onSynced = () => void load();
+    // Coming back to the app: pick up what other devices did meanwhile.
+    const onVisible = () => document.visibilityState === 'visible' && syncSoon(500);
+    window.addEventListener(SYNCED_EVENT, onSynced);
+    window.addEventListener('online', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener(SYNCED_EVENT, onSynced);
+      window.removeEventListener('online', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [load]);
 
   useEffect(() => installComputerKeyboard(), []);
   useReminder(days);
@@ -254,7 +275,7 @@ export function App() {
           Pianist
         </div>
         <nav className="nav">
-          {(['library', 'exercises', 'progress', 'settings'] as const).map((n) => (
+          {(['library', 'catalog', 'exercises', 'progress', 'settings'] as const).map((n) => (
             <button key={n} className={`tab ${view.name === n ? 'active' : ''}`} onClick={() => setView({ name: n })}>
               {n[0].toUpperCase() + n.slice(1)}
             </button>
@@ -264,6 +285,7 @@ export function App() {
         <ProfileMenu />
         <InstallButton />
         <InputBar />
+        <SyncButton />
         <UpdateBadge />
       </header>
       {reminderText && (
@@ -288,6 +310,7 @@ export function App() {
             onOpen={(song, queue) => setView({ name: 'play', song, queue })}
             onImport={onImport}
             onRecord={() => setView({ name: 'record' })}
+            onCatalog={() => setView({ name: 'catalog' })}
             onTranscribe={(file, collection) => setView({ name: 'transcribe', file, collectionId: collection?.id ?? null })}
             onDelete={async (song) => {
               if (!window.confirm(`Delete "${song.title}" from your songs?`)) return;
@@ -306,6 +329,18 @@ export function App() {
               await refresh();
             }}
           />
+        )}
+        {view.name === 'catalog' && (
+          <Suspense fallback={loading}>
+            <Catalog
+              mine={mine}
+              onAdd={async (song) => {
+                await saveSong(song);
+                await refresh();
+              }}
+              onOpen={(song) => setView({ name: 'play', song, returnTo: 'catalog' })}
+            />
+          </Suspense>
         )}
         {view.name === 'exercises' && (
           <Suspense fallback={loading}>

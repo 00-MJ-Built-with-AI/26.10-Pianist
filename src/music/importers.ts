@@ -1,15 +1,12 @@
 import { Midi } from '@tonejs/midi';
 import { songToMusicXml } from './musicxml';
 import { finalizeSong } from './song';
+import { spellByMotion } from './spelling';
 import { tidyDurations } from './tidy';
 import type { Hand, Measure, Note, Song } from './types';
 
 const KEY_FIFTHS: Record<string, number> = {
   Cb: -7, Gb: -6, Db: -5, Ab: -4, Eb: -3, Bb: -2, F: -1, C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, 'F#': 6, 'C#': 7,
-};
-const RELATIVE_MAJOR: Record<string, string> = {
-  A: 'C', E: 'G', B: 'D', 'F#': 'A', 'C#': 'E', 'G#': 'B', 'D#': 'F#', 'A#': 'C#',
-  D: 'F', G: 'Bb', C: 'Eb', F: 'Ab', Bb: 'Db', Eb: 'Gb', Ab: 'Cb',
 };
 
 const baseName = (name: string) => name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Untitled';
@@ -44,11 +41,8 @@ export function importMidi(data: ArrayBuffer, fallbackTitle: string): Song {
   const tsRaw = midi.header.timeSignatures[0]?.timeSignature ?? [4, 4];
   const timeSig: [number, number] = [tsRaw[0] || 4, tsRaw[1] || 4];
   const ks = midi.header.keySignatures[0];
-  let keyFifths = 0;
-  if (ks) {
-    const tonic = ks.scale === 'minor' ? (RELATIVE_MAJOR[ks.key] ?? 'C') : ks.key;
-    keyFifths = KEY_FIFTHS[tonic] ?? 0;
-  }
+  // The library names minor keys by their relative major, so the name alone gives the sharps and flats.
+  const keyFifths = (ks && KEY_FIFTHS[ks.key]) || 0;
 
   const tracks = midi.tracks.filter((t) => t.notes.length > 0 && !t.instrument.percussion && t.channel !== 9);
   if (!tracks.length) throw new Error('This MIDI file has no piano notes.');
@@ -96,7 +90,7 @@ export function importMidi(data: ArrayBuffer, fallbackTitle: string): Song {
     bpm,
     timeSig,
     keyFifths,
-    notes: tidyDurations(notes, GRID),
+    notes: spellByMotion(tidyDurations(notes, GRID), keyFifths),
     source: 'midi',
     createdAt: Date.now(),
   });

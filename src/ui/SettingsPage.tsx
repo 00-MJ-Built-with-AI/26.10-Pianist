@@ -19,6 +19,7 @@ import {
 import { Calibrate } from './Calibrate';
 import { DisplayOptionsForm } from './DisplayMenu';
 import { say } from './feedback';
+import { SyncPanel } from './SyncPanel';
 import { MetronomeFadeRow, ModeOptionsForm } from './ModeOptions';
 
 function Slider(props: { label: string; hint?: string; value: number; min: number; max: number; step: number; unit?: string; onChange: (v: number) => void }) {
@@ -89,6 +90,7 @@ const SECTIONS: Array<[string, string]> = [
   ['feedback', 'Score & feedback'],
   ['plan', 'Daily plan'],
   ['timing', 'Timing'],
+  ['sync', 'Sync'],
   ['backup', 'Backup'],
 ];
 
@@ -379,6 +381,12 @@ export function SettingsPage({ onCheckup }: { onCheckup?: () => void }) {
       </Section>
 
       <Section id="look" title="Look">
+        <Toggle
+          label="Simple practice screen"
+          hint="Shows only the piece, Start, hands and tempo. Everything else is one click away under More."
+          checked={s.simpleView}
+          onChange={(simpleView) => set({ simpleView })}
+        />
         <Choice
           label="Theme"
           value={s.theme}
@@ -650,9 +658,13 @@ export function SettingsPage({ onCheckup }: { onCheckup?: () => void }) {
         </div>
       </Section>
 
+      <Section id="sync" title="Sync with Google Drive">
+        <SyncPanel />
+      </Section>
+
       <Section id="backup" title="Backup & restore">
         <p className="muted small">
-          Everything lives in this browser. Save a backup file to keep it safe or to move to another computer: songs, lists, progress and settings for every
+          Save a backup file to keep it safe or to move to another computer: songs, lists, progress and settings for every
           player. Restoring adds the file's contents to what's here.
         </p>
         <div className="rec-controls">
@@ -699,7 +711,7 @@ export function SettingsPage({ onCheckup }: { onCheckup?: () => void }) {
         <p>
           Pianist listens to your piano through MIDI or the microphone. Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0), served by the Tone.js
           project. Microphone note detection: Basic Pitch by Spotify (Apache 2.0), running entirely in your browser. Sheet music: OpenSheetMusicDisplay (BSD-3).
-          Your progress is stored only in this browser.
+          Catalog pieces: the Mutopia Project (public domain). Your progress is stored in this browser and, if you turn on syncing, in your own Google Drive.
         </p>
       </section>
     </div>

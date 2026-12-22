@@ -65,6 +65,15 @@ metronome with count-in, A–B bar loops (click bars in the score) with automati
   music updating live; change tempo, time and key signature.
 * **Export**: MusicXML, MIDI, or print / save as PDF.
 * **Timing calibration**: play along with 12 clicks and Pianist measures and corrects your piano's delay.
+* **Catalog**: 105 complete public-domain pieces (Mutopia Project). `tools/build-catalog.mjs` converts the project's MIDI
+  files, using the pieces, levels, tempos and endings in `tools/catalog-picks.txt`, into `public/catalog/`. The list is
+  available offline; a piece is downloaded when opened and then kept with your songs.
+* **Memorize** (Learn / Practice): bars played cleanly fade in three steps on the sheet, the falling notes and the key
+  lights; a mistake brings the bar back a step; hold Shift to peek. Saved per piece and hands (`src/store/memorize.ts`).
+* **Simple view**: only the piece, Start, hands and tempo; the rest is under *More*.
+* **Sync** (Settings → Sync): one gzipped file in the hidden app folder of your own Google Drive (`drive.appdata`).
+  `src/sync/merge.ts` does a three-way merge against the last synced state, so deletions carry over and practice time
+  adds up; `engine.ts` handles two devices saving at once; calibration settings stay on each device.
 * **Practice coach**: pick a passage; it walks you through right hand → left hand → together slowly → up to tempo →
   a keep-going run, moving on after each clean pass.
 * **Your own coach routines**: build routines step by step (hands, waits / own pace / keep going, start and target

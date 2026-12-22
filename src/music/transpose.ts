@@ -1,4 +1,5 @@
 import { songToMusicXml } from './musicxml';
+import { spellByMotion } from './spelling';
 import type { Song } from './types';
 
 const MAJOR_KEYS = ['Cb', 'Gb', 'Db', 'Ab', 'Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#'];
@@ -33,10 +34,14 @@ export function transposeRange(song: Song): [number, number] {
 /** The same piece in another key. Keeps the id, so progress and history stay with the song. */
 export function transposeSong(song: Song, semitones: number): Song {
   if (!semitones) return song;
+  const keyFifths = transposeKey(song.keyFifths, semitones);
   const out: Song = {
     ...song,
-    keyFifths: transposeKey(song.keyFifths, semitones),
-    notes: song.notes.map((n) => ({ ...n, spell: undefined, pitch: Math.max(21, Math.min(108, n.pitch + semitones)) })),
+    keyFifths,
+    notes: spellByMotion(
+      song.notes.map((n) => ({ ...n, spell: undefined, pitch: Math.max(21, Math.min(108, n.pitch + semitones)) })),
+      keyFifths,
+    ),
   };
   out.scoreXml = songToMusicXml(out);
   return out;

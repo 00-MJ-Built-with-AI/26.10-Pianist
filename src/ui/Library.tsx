@@ -29,6 +29,7 @@ interface Props {
   onOpen: (song: Song, queue?: Queue) => void;
   onImport: (files: File[], collection: Collection | null) => Promise<{ imported: Song[]; errors: string[] }>;
   onRecord: () => void;
+  onCatalog: () => void;
   onTranscribe: (file: File | null, collection: Collection | null) => void;
   onDelete: (song: Song) => void;
   onCreateCollection: (name: string, songIds?: string[]) => Promise<Collection>;
@@ -41,6 +42,7 @@ const BEST_MODES: ModeKind[] = ['learn', 'practice', 'audition', 'roll'];
 const ACCEPT = '.mid,.midi,.xml,.musicxml,.mxl';
 const SOURCE_LABEL: Record<Song['source'], string> = {
   builtin: '',
+  catalog: 'public domain',
   midi: 'from MIDI',
   musicxml: 'from MUSICXML',
   recording: 'recorded',
@@ -550,6 +552,9 @@ export function Library(props: Props) {
             <div className="section-head">
               <h2>My songs</h2>
               <div className="actions">
+                <button className="btn" onClick={props.onCatalog}>
+                  ♪ Browse the free catalog
+                </button>
                 <button className="btn" onClick={() => fileRef.current?.click()} disabled={busy}>
                   {busy ? 'Importing…' : '＋ Import MIDI / MusicXML'}
                 </button>

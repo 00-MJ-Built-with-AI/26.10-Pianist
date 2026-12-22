@@ -1,15 +1,15 @@
 # Pianist: status and roadmap
 
 **Live app:** https://pianist-six.vercel.app · **Code:** https://github.com/00-MJ-Built-with-AI/pianist
-**Last updated:** 13 October 2026
+**Last updated:** 23 December 2026
 
 At a glance:
 
 | | |
 | --- | --- |
 | ✅ Built and live | 100+ features (below) |
-| ⏳ Agreed and still to build | 37 features, in the order agreed |
-| 🙋 Needs you | 6 things only you can do (2 more already done), and 7 decisions to make before those features are built |
+| ⏳ Agreed and still to build | 34 features, in the order agreed |
+| 🙋 Needs you | 7 things only you can do (2 more already done), and 6 decisions to make before those features are built |
 
 The top right of the app shows when the version you're running was published. If a newer one is online, it turns into an **Update available** button.
 
@@ -50,6 +50,8 @@ The top right of the app shows when the version you're running was published. If
   - a step builder with ready-made templates (hands separately, slow to fast, 2-bar chunks then join, rhythm variations, listen then from memory);
   - special steps: Listen first, From memory, and Eyes on the sheet;
   - a routine attached to a piece, so its Coach button starts it straight away.
+- **Memorize** (Learn and Practice): each bar you play cleanly fades a step on the sheet, in the falling notes and in the key lights, until you play it by heart. A mistake brings it back a step. Hold **Shift** or the peek button to look. Progress is kept per piece and per hand.
+- **Simple view**: only the piece, Start, hands and tempo. Everything else is behind **More**, and one click brings the full view back.
 - Hands-free control: spare piano keys or pedals act as Start/Stop, Restart, Next bar, Previous bar and Skip.
 
 ### Options for each mode (⚙ button)
@@ -93,6 +95,7 @@ The top right of the app shows when the version you're running was published. If
 
 ### Songs and library
 - 11 built-in public-domain or original pieces, including the original "Lantern River Lullaby".
+- **Catalog**: 105 complete public-domain pieces from the Mutopia Project, from beginner to advanced (Burgmüller, Bach, Beethoven, Mozart, Chopin, Satie, Schumann, Tchaikovsky, Debussy, Joplin and more). Search, filter by level or composer, and see where each edition comes from. Grace notes and trills are left out.
 - Import MIDI and MusicXML (.mid, .musicxml, .xml, .mxl) by dragging files in.
 - **Record a song** by playing it, and **transcribe audio** (MP3, WAV, M4A, OGG, FLAC) into sheet music with AI.
 - **Transcriber presets**: ready-made and your own, the last settings remembered, and several files at once into a collection.
@@ -126,6 +129,7 @@ The top right of the app shows when the version you're running was published. If
 
 ### Personal settings and the app
 - **Players**: separate profiles, each with their own progress and settings.
+- **Sync between devices** through your own Google Drive (Settings → Sync): songs, lists, progress and settings. It combines changes from all devices, adds up practice time, keeps the better score, and carries deletions over. Microphone and piano settings stay separate on each device. *Not yet tried with a real Google sign-in; see "What needs you".*
 - **Backup and restore** to a file.
 - Piano sounds (grand, bright, mellow, electric), reverb, volumes, sound effects, confetti, and a spoken coach.
 - **Installable app** that works offline after the first visit, made for tablets.
@@ -138,7 +142,7 @@ The top right of the app shows when the version you're running was published. If
 
 🙋 marks features that need a decision from you first (see the next section).
 
-**Step 2: the 15 features chosen earlier** (1–4 done 13 Oct 2026)
+**Step 2: the 15 features chosen earlier** (1–4 done 13 Oct 2026, 15 done 23 Dec 2026)
 1. ✅ **Your own coach routines**
 2. ✅ **Custom ear training**
 3. ✅ **Custom exercises**
@@ -153,14 +157,14 @@ The top right of the app shows when the version you're running was published. If
 12. **Chord symbols and lead sheets**: chord names above the music, and playing from chord symbols.
 13. **Backing tracks** 🙋: drums, bass and band styles to play along with.
 14. **Teacher and student lessons** 🙋: lessons, assignments and feedback between a teacher and a student.
-15. **Public-domain catalog** 🙋: many more free classical pieces, sorted by level.
+15. ✅ **Public-domain catalog**
 
 **Step 3: learning and playing**
 
 16. **Note-reading games**: timed games for naming notes, finding keys and reading key signatures.
 17. **Rhythm trainer**: tap rhythms on any key, and clap back rhythms you hear.
 18. **Theory lessons** (beginner to intermediate): intervals, scales, chords, keys, the circle of fifths, 7th chords and cadences.
-19. **Memorize mode**: the sheet music fades away bar by bar as you play correctly.
+19. ✅ **Memorize mode**
 20. **Free play and jam**: shows the chord names and key as you play, and keeps your ideas.
 21. **Duet mode**: Pianist plays the other hand, or a real duet partner part, and follows your tempo.
 22. **Touch and evenness trainer**: loud and soft on cue, and even scales (MIDI).
@@ -169,7 +173,7 @@ The top right of the app shows when the version you're running was published. If
 
 **Step 4: across devices**
 
-25. **Sync between devices** through your own Google Drive 🙋 (needs a Google sign-in key; see below).
+25. ✅ **Sync between devices** through your own Google Drive (built; waiting for your first sign-in, see below).
 
 **Step 5: chosen 13 Oct 2026**
 
@@ -212,17 +216,17 @@ The top right of the app shows when the version you're running was published. If
 3. ✅ **Automatic deploys** (done 13 Oct 2026). The repository is connected to Vercel, so every push to `main` publishes the site by itself.
 4. **Update the local git address** (optional; I'm not allowed to change it). Pushing still works through GitHub's redirect.
    `git remote set-url origin https://github.com/00-MJ-Built-with-AI/pianist.git`
-5. ✅ **Google sign-in key** (received 13 Oct 2026; stored in `src/config.ts`). It's ready for sync in step 4. Sync only uses Pianist's own hidden folder in your Drive (`drive.appdata`). While the Google app is in "Testing", only the test users you added can sign in.
-6. **Copyrighted songs** (for example "Leaves from the Vine" or "Let It Go"): get a legal MIDI or MusicXML file (buy it or download a licensed one) and drag it into the library. You can also transcribe a recording you own. They can't be bundled in the public app.
-7. **Approve actions when Claude Code asks**, such as publishing the site.
-8. **Set up a small server account** for *Play with a friend online* when we get there. Real-time play between two devices needs a relay service. Options include Supabase Realtime, Ably and PartyKit; each has a free tier with limits and may cost money as it grows. You'd create the account, and I'd write the code.
+5. ✅ **Google sign-in key** (received 13 Oct 2026; stored in `src/config.ts`). Sync only uses Pianist's own hidden folder in your Drive (`drive.appdata`). While the Google app is in "Testing", only the test users you added can sign in.
+6. **Try syncing.** Open Settings → **Sync** → **Connect Google Drive** on the live site and sign in with an account that is on the app's test-user list. Then do the same on a second device. If it says the Google Drive API is not switched on, open the Google Cloud console → APIs & Services → Library → **Google Drive API** → **Enable**, and try again. I can't sign in for you, so this part is only tested with a stand-in for Google Drive.
+7. **Copyrighted songs** (for example "Leaves from the Vine" or "Let It Go"): get a legal MIDI or MusicXML file (buy it or download a licensed one) and drag it into the library. You can also transcribe a recording you own. They can't be bundled in the public app.
+8. **Approve actions when Claude Code asks**, such as publishing the site.
+9. **Set up a small server account** for *Play with a friend online* when we get there. Real-time play between two devices needs a relay service. Options include Supabase Realtime, Ably and PartyKit; each has a free tier with limits and may cost money as it grows. You'd create the account, and I'd write the code.
 
 ### Decisions before I build these
 
 | Feature | Question for you |
 | --- | --- |
 | Teacher and student lessons | Who is the teacher (you, a real teacher, a family member)? How should lessons travel: as files you send (free, no server), through Google Drive after sync, or with accounts on a server (costs money)? |
-| Public-domain catalog | How many pieces, and which levels or composers? Is it OK to include free pieces that require a credit line (for example from the Mutopia Project, CC BY-SA)? |
 | Backing tracks | Which styles (pop, ballad, waltz, jazz, Latin, rock)? Drums and bass only, or a fuller band? |
 | Weekly progress report | Shown in the app only, or also by email? Email needs an email service and an account. |
 | Achievements and challenges | Playful (kid-friendly badges) or grown-up (milestones and stats)? Weekly challenges picked by Pianist, or chosen by you? |
@@ -247,3 +251,4 @@ All other features can be built without further input.
 | 13 Oct 2026 | Always loads the latest version, with the publish date and an Update button at the top right; this status page; 16 more features planned (step 5) |
 | 13 Oct 2026 | Automatic publishing from GitHub turned on; Google sign-in key for sync added |
 | 13 Oct 2026 | Your own coach routines, custom ear drills, custom exercises (patterns, chord drills, rhythms, warm-ups), transcriber presets and batch transcription |
+| 23 Dec 2026 | Catalog of 105 public-domain pieces, Memorize, Simple view and Google Drive sync. Sheet music now shows triplets, thirty-second notes and time changes, and writes sharps and flats more naturally. Fixed: imported minor-key MIDI files showed the wrong key signature |

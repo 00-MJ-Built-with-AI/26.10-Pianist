@@ -22,6 +22,9 @@ import { keyNames, transposeRange, transposeSong } from '../music/transpose';
 import { Stage, type StageDisplay } from './stage';
 import { DisplayMenu } from './DisplayMenu';
 import { ModeOptionsMenu } from './ModeOptions';
+import { MemorizeStrip } from './MemorizeStrip';
+import { KNOWN, LIGHTS_FROM, loadLevels, nextLevel, saveLevels, visibilityOf } from '../store/memorize';
+import { measureIndexAt } from '../music/song';
 import { ViewStrip } from './ViewStrip';
 import { CompareTakes } from './CompareTakes';
 import { addHighScore, highScores, type HighScore } from '../store/highScores';
@@ -162,6 +165,66 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
   const concealStage = (mode === 'audition' && running && auditionView !== 'full') || coachView === 'memory';
   const concealScore = (mode === 'audition' && running && auditionView === 'memory') || coachView === 'memory';
   const showScore = (scoreOn[mode] || (!!coach && coach.steps[coach.index]?.view === 'sheet')) && !!song.scoreXml;
+  // Simple view: only the piece, Start, hands and tempo, until More is opened.
+  const [more, setMore] = useState(false);
+  const full = !settings.simpleView || more;
+  // Memorize: bars fade as they are played cleanly (Learn and Practice).
+  const [memoOn, setMemoOn] = useState<boolean>(() => loadPref(`memorizeOn.${id}`, false));
+  useEffect(() => savePref(`memorizeOn.${id}`, memoOn), [memoOn, id]);
+  const canMemorize = mode === 'learn' || mode === 'practice';
+  const memorizing = memoOn && canMemorize && !coach;
+  const [levels, setLevels] = useState<number[]>(() => loadLevels(id, userHands, song.measures.length));
+  useEffect(() => setLevels(loadLevels(id, userHands, song.measures.length)), [id, userHands, song.measures.length]);
+  // Several bars can finish in one frame (a skip), so the newest levels live in a ref.
+  const levelsRef = useRef(levels);
+  levelsRef.current = levels;
+  const [peeking, setPeeking] = useState(false);
+  const peekedBars = useRef(new Set<number>());
+  const barVisibility = useMemo(() => (memorizing && !peeking ? levels.map(visibilityOf) : null), [memorizing, peeking, levels]);
+  const playableBars = useMemo(() => {
+    const has = song.measures.map(() => false);
+    for (const n of song.notes) if (userHands.includes(n.hand)) has[n.measure] = true;
+    return has;
+  }, [song, userHands]);
+  const barDoneRef = useRef<(measure: number, clean: boolean) => void>(() => {});
+  barDoneRef.current = (measure, clean) => {
+    if (!memorizing) return;
+    const before = levelsRef.current;
+    const next = [...before];
+    next[measure] = nextLevel(before[measure], { clean, peeked: peekedBars.current.delete(measure) });
+    if (next[measure] === before[measure]) return;
+    levelsRef.current = next;
+    saveLevels(id, userHands, next);
+    setLevels(next);
+    if (next[measure] === KNOWN && next.every((l, i) => !playableBars[i] || l === KNOWN)) {
+      setToast('You know the whole piece by heart! 🎉');
+      celebrate();
+      sfx('levelup');
+    }
+  };
+  const peek = useCallback((on: boolean) => {
+    setPeeking(on);
+    const s = sessionRef.current;
+    if (on && s?.status === 'running') peekedBars.current.add(s.currentMeasure(performance.now()));
+  }, []);
+  // Holding Shift peeks too.
+  useEffect(() => {
+    if (!memorizing) {
+      setPeeking(false);
+      return;
+    }
+    const down = (e: KeyboardEvent) => e.key === 'Shift' && !e.repeat && peek(true);
+    const up = (e: KeyboardEvent) => e.key === 'Shift' && peek(false);
+    const off = () => peek(false);
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', off);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', off);
+    };
+  }, [memorizing, peek]);
   const loopBeats = loopOn
     ? { start: song.measures[loop.from].start, end: song.measures[loop.to].start + song.measures[loop.to].length }
     : null;
@@ -180,6 +243,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
     lookAhead: 0,
     fingersOnKeys: false,
     reading: 'off' as 'off' | 'fade' | 'late',
+    barVisibility: null as number[] | null,
   });
   ui.current = {
     userHands,
@@ -194,6 +258,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
     lookAhead: mode === 'learn' ? settings.modes.learn.lookAhead : 0,
     fingersOnKeys: mode === 'learn' && settings.modes.learn.fingersOnKeys,
     reading: mode === 'roll' ? settings.modes.roll.reading : 'off',
+    barVisibility,
   };
 
   useEffect(() => savePref('mode', mode), [mode]);
@@ -312,6 +377,8 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
         const bar = s.currentMeasure(fl.time - 150);
         window.setTimeout(() => startFixRef.current(bar), 0);
       });
+      peekedBars.current.clear();
+      s.onBar((bar, clean) => barDoneRef.current(bar, clean));
       let spoken = '';
       s.subscribe(() => {
         if (s.message) setToast(s.message);
@@ -568,6 +635,8 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
       const heldSig = [...held].join();
       const busy = s?.status === 'running' || (s?.flashes.some((fl) => now - fl.time < 1000) ?? false);
       if (busy || drawn.ui !== u || drawn.held !== heldSig || drawn.beat !== beat || drawn.w !== canvas.width || drawn.h !== canvas.height) {
+        // A bar that has faded gives no hints on the keys either.
+        const lights = !u.barVisibility || (u.barVisibility[measureIndexAt(song.measures, Math.max(0, beat))] ?? 1) >= LIGHTS_FROM;
         drawn = { ui: u, held: heldSig, beat, w: canvas.width, h: canvas.height };
         stage.draw({
         beat,
@@ -576,7 +645,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
         marks: s?.marks ?? null,
         userHands: s ? s.hands : u.userHands,
         showFalling: u.showFalling,
-        targets: s ? s.targets(now) : [],
+        targets: s && lights ? s.targets(now) : [],
         held,
         flashes: s?.flashes ?? [],
         waiting: s ? s.waiting(now) : false,
@@ -585,9 +654,10 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
         display: u.display,
         preferFlats: u.preferFlats,
         hiddenHands: u.hiddenHands,
-        upcoming: s ? s.upcoming(u.lookAhead) : [],
+        upcoming: s && lights ? s.upcoming(u.lookAhead) : [],
         fingersOnKeys: u.fingersOnKeys,
         reading: u.reading,
+        barVisibility: u.barVisibility,
         });
       }
       scoreRef.current?.setBeat(beat);
@@ -816,8 +886,8 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
   return (
     <div className="player">
       <header className="player-head">
-        <button className="btn ghost" onClick={onExit} title="Back to the library">
-          ← Library
+        <button className="btn ghost" onClick={onExit} title="Leave this piece">
+          ← Back
         </button>
         <div className="song-title">
           <h1>{song.title}</h1>
@@ -843,13 +913,13 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             {nextAction.label}
           </button>
         )}
-        {onEdit && (
+        {full && onEdit && (
           <button className="btn" disabled={running} onClick={onEdit} title="Fix or change notes">
             ✎ Edit
           </button>
         )}
-        <ExportMenu song={song} disabled={running} />
-        <nav className="mode-tabs" aria-label="Practice mode">
+        {full && <ExportMenu song={song} disabled={running} />}
+        {full && <nav className="mode-tabs" aria-label="Practice mode">
           {MODES.map((m) => (
             <button
               key={m}
@@ -860,8 +930,14 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
               {MODE_LABELS[m]}
             </button>
           ))}
-        </nav>
-        <InputBar />
+        </nav>}
+        {full && <InputBar />}
+        {!full && <span className="spacer" />}
+        {!settings.simpleView && (
+          <button className="btn ghost" onClick={() => updateSettings({ simpleView: true })} title="Show only the piece, Start, hands and tempo">
+            Simple view
+          </button>
+        )}
       </header>
 
       <div className="toolbar">
@@ -883,7 +959,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             )}
           </span>
         )}
-        {running ? (
+        {full && (running ? (
           <div className="group transport" title="Move while playing (← → keys)">
             <button className="seg" onClick={() => sessionRef.current?.previousBar(performance.now())} aria-label="Previous bar">
               ⏮
@@ -915,7 +991,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
               </button>
             </div>
           )
-        )}
+        ))}
 
         <div className="group" title={mode === 'listen' ? 'Which hands you hear' : 'Which hands you play'}>
           <span className="label">{mode === 'listen' ? 'Hear' : 'You play'}</span>
@@ -929,7 +1005,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             Right
           </button>
         </div>
-        {!bothHands && (
+        {full && !bothHands && (
           <div className="group" title="The other hand's part">
             <span className="label">Other hand</span>
             {mode !== 'listen' && (
@@ -949,7 +1025,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             </button>
           </div>
         )}
-        {((!bothHands && otherHand === 'app' && mode !== 'listen') || mode === 'listen') && (
+        {full && ((!bothHands && otherHand === 'app' && mode !== 'listen') || mode === 'listen') && (
           <div className="group" title={mode === 'listen' ? 'Volume' : "Volume of the hand Pianist plays"}>
             <span className="label">{mode === 'listen' ? 'Volume' : 'Its volume'}</span>
             <input
@@ -978,6 +1054,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           </span>
         </div>
 
+        {full && (<>
         <button className={`btn toggle ${metronome ? 'on' : ''}`} onClick={() => setMetronome(!metronome)} title="Metronome">
           ♩ Metronome
         </button>
@@ -1035,6 +1112,17 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             )}
         </div>
 
+        {canMemorize && (
+          <button
+            className={`btn toggle ${memoOn ? 'on' : ''}`}
+            disabled={running}
+            onClick={() => setMemoOn(!memoOn)}
+            title="Each bar you play cleanly fades a little, until you play it by heart. A mistake brings it back a step."
+          >
+            🧠 Memorize
+          </button>
+        )}
+
         {canWait && (
           <button
             className={`btn toggle ${wait ? 'on' : ''}`}
@@ -1091,9 +1179,53 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             𝄞 Score
           </button>
         )}
+        </>)}
+        {settings.simpleView && (
+          <>
+            {!more && <span className="spacer" />}
+            {!more && (
+              <span className="muted small simple-status">
+                {MODE_LABELS[mode]}
+                {loopOn && ` · bars ${song.measures[loop.from].number || 'pickup'}–${song.measures[loop.to].number}`}
+                {memorizing && ' · memorizing'}
+              </span>
+            )}
+            <button className={`btn toggle ${more ? 'on' : ''}`} aria-expanded={more} onClick={() => setMore(!more)}>
+              {more ? 'Less' : 'More'}
+            </button>
+            {more && (
+              <button
+                className="btn ghost"
+                title="Always show every control"
+                onClick={() => {
+                  updateSettings({ simpleView: false });
+                  setMore(false);
+                }}
+              >
+                Use the full view
+              </button>
+            )}
+          </>
+        )}
       </div>
 
-      <ViewStrip hasScore={!!song.scoreXml} />
+      {full && <ViewStrip hasScore={!!song.scoreXml} />}
+      {memorizing && (
+        <MemorizeStrip
+          song={song}
+          levels={levels}
+          playable={playableBars}
+          peeking={peeking}
+          running={running}
+          onPeek={peek}
+          onBar={(i) => onMeasureClick(i, false)}
+          onReset={() => {
+            const zero = levels.map(() => 0);
+            saveLevels(id, userHands, zero);
+            setLevels(zero);
+          }}
+        />
+      )}
 
       {showScore && !concealScore && (
         <ScoreView
@@ -1104,6 +1236,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           onMeasureClick={onMeasureClick}
           showPlayhead={mode !== 'audition' || !running}
           fingering={settings.fingering}
+          barVisibility={barVisibility}
         />
       )}
 
