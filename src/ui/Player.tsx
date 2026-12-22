@@ -33,6 +33,8 @@ import { describeSetup, forgetSetup, loadSetup, loadSongMode, saveSetup, saveSon
 import { onKeyboardBase } from '../input/keyboard';
 import { actionFor, forControl, keyName, keyOf, type ShortcutAction } from '../input/shortcuts';
 import { ShortcutHelp } from './ShortcutSettings';
+import { getTarget, goalsText, reached, saveTarget } from '../store/targets';
+import { TargetDialog } from './Targets';
 
 const MODES: ModeKind[] = ['learn', 'practice', 'audition', 'roll', 'listen'];
 
@@ -330,6 +332,14 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           sfx('levelup');
         }
       }
+      // The piece's target: the first run that reaches it is remembered.
+      const t = getTarget(r.songId);
+      if (t && !t.reachedAt && reached(t, r, song)) {
+        saveTarget({ ...t, reachedAt: r.date });
+        setToast(`Target reached: ${goalsText(t)}! 🎯`);
+        celebrate();
+        sfx('levelup');
+      }
       say(`Score ${r.score}. ${r.tips[0] ?? ''}`);
       try {
         await saveSession(r);
@@ -345,7 +355,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
         console.warn('Could not save the session', err);
       }
     },
-    [onSaved, onReport],
+    [onSaved, onReport, song],
   );
 
   const launch = useCallback(
@@ -886,12 +896,17 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
   const shortcutRef = useRef(shortcut);
   shortcutRef.current = shortcut;
   const [keysOpen, setKeysOpen] = useState(false);
-  const dialogOpen = keysOpen || coachDialog || comparing;
+  const [targetOpen, setTargetOpen] = useState(false);
+  const target = useMemo(() => getTarget(id), [id, targetOpen, report]);
+  const dialogOpen = keysOpen || targetOpen || coachDialog || comparing;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || forControl(e.target, e.code)) return;
       if (e.code === 'Escape') {
-        if (keysOpen) setKeysOpen(false);
+        if (keysOpen || targetOpen) {
+          setKeysOpen(false);
+          setTargetOpen(false);
+        }
         else if (running || countdown !== null) stop();
         else if (report && !dialogOpen) setReport(null);
         return;
@@ -908,7 +923,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [running, report, stop, countdown, keysOpen, dialogOpen]);
+  }, [running, report, stop, countdown, keysOpen, targetOpen, dialogOpen]);
 
   useEffect(() => {
     if (!toast) return;
@@ -1021,6 +1036,16 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
         {full && onEdit && (
           <button className="btn" disabled={running} onClick={onEdit} title="Fix or change notes">
             ✎ Edit
+          </button>
+        )}
+        {full && (
+          <button
+            className="btn"
+            disabled={running}
+            onClick={() => setTargetOpen(true)}
+            title={target ? `Target: ${goalsText(target)}${target.reachedAt ? ' (reached)' : ''}` : 'Set a score, accuracy or tempo to aim for'}
+          >
+            🎯 {target?.reachedAt ? 'Target ✓' : 'Target'}
           </button>
         )}
         {full && <ExportMenu song={song} disabled={running} />}
@@ -1453,6 +1478,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           onClose={() => setCoachDialog(false)}
         />
       )}
+      {targetOpen && <TargetDialog song={baseSong} target={target} onClose={() => setTargetOpen(false)} />}
       {keysOpen && <ShortcutHelp onClose={() => setKeysOpen(false)} />}
       {comparing && report && <CompareTakes report={report} onClose={() => setComparing(false)} />}
       {report && (

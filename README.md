@@ -98,6 +98,9 @@ metronome with count-in, A–B bar loops (click bars in the score) with automati
   notes, key highlights, falling notes and keyboard size can be switched.
 * **Install & offline**: installable app (manifest + service worker that caches the whole app, the note-detector model
   and the piano sound after first use); touch-friendly, multi-touch on-screen keyboard for tablets.
+* **Targets** (`src/store/targets.ts`): a score, accuracy and/or tempo per piece, reached together in one complete run in
+  Practice, Audition or Piano Roll. The tempo is the one really played. Shown in reports and on the Progress page.
+* **Print / PDF**: every report has a paper layout (the `.print-sheet` print styles); choose *Save as PDF* in the print window.
 * **Fix my mistakes**: from any report, loop each stretch of weak bars slowly and speed back up to tempo.
 * **Always the latest version**: each build writes `/version.json` (id + time) and stamps itself with the same.
   On opening, the app compares the two and switches to a newer version on its own; while open it checks every

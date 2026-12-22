@@ -3270,3 +3270,201 @@ button,
   pointer-events: auto;
   font-size: inherit;
 }
+
+/* ---------- targets */
+
+.target-goals {
+  display: grid;
+  gap: 8px;
+}
+
+.target-goal {
+  display: grid;
+  grid-template-columns: 116px 1fr 104px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.target-goal.met .target-goal-name {
+  color: var(--green);
+}
+
+.target-goal-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--bg3);
+  overflow: hidden;
+}
+
+.target-goal-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--amber);
+}
+
+.target-goal.met .target-goal-bar > span {
+  background: var(--green);
+}
+
+.target-goal-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.target-done {
+  font-weight: 700;
+  color: var(--green);
+}
+
+.target-row {
+  display: grid;
+  grid-template-columns: 130px 1fr 52px 70px;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+}
+
+.target-row input[type='range'] {
+  min-width: 0;
+  width: 100%;
+}
+
+.target-row.off .value {
+  opacity: 0.4;
+}
+
+.target-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.target-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 640px) {
+  .target-row {
+    grid-template-columns: 108px minmax(0, 1fr) 48px;
+    gap: 8px;
+  }
+
+  .target-row > .muted {
+    display: none;
+  }
+
+  .target-goal {
+    grid-template-columns: 96px minmax(0, 1fr) 104px;
+    gap: 8px;
+    font-size: 13px;
+  }
+}
+
+/* ---------- the report on paper (or saved as PDF) */
+
+@media screen {
+  .print-sheet {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  /* While a report is open, printing prints the report and nothing else. */
+  body:has(> .print-sheet) > *:not(.print-sheet) {
+    display: none !important;
+  }
+
+  html:has(.print-sheet),
+  html:has(.print-sheet) body {
+    height: auto;
+    background: #fff;
+  }
+
+  .print-sheet {
+    --bg: #fff;
+    --bg2: #fff;
+    --bg3: #f0eee9;
+    --line: #d5d1c8;
+    --text: #1b1d22;
+    --muted: #5d626d;
+    --accent: #b88400;
+    --blue: #1f6fd1;
+    --green: #16875a;
+    --red: #d13447;
+    --amber: #d98a12;
+    --hand-r: #1f6fd1;
+    --hand-l: #16875a;
+    color: var(--text);
+    color-scheme: light;
+    font-size: 10.5pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-sheet.report section {
+    margin-top: 12px;
+  }
+
+  .print-sheet section,
+  .print-sheet .stat,
+  .print-sheet .heat {
+    break-inside: avoid;
+  }
+
+  .print-sheet h4 {
+    break-after: avoid;
+  }
+
+  .print-sheet .chart svg {
+    height: 27mm;
+    background: #faf9f6;
+    border: 1px solid var(--line);
+  }
+
+  .print-sheet .chart .grid {
+    stroke: #e3dfd6;
+  }
+
+  .print-sheet .chart .tick {
+    fill: #5d626d;
+  }
+
+  .print-sheet .chart .zero {
+    stroke: #8a8f9a;
+  }
+
+  .print-sheet .chart .band {
+    stroke: #c9c4b9;
+  }
+
+  .print-sheet .stars span {
+    color: #cfcabf;
+  }
+
+  .print-sheet .stars span.on {
+    color: var(--accent);
+  }
+
+  .print-sheet .heat {
+    display: grid;
+    place-items: center;
+  }
+
+  .print-foot {
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 9pt;
+    color: var(--muted);
+  }
+}

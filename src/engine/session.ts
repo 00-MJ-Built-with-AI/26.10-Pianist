@@ -539,6 +539,7 @@ export class Session implements SessionContext {
         weights: this.opts.weights && this.judging === 'notes' ? { ...this.opts.weights, timing: 0, tempo: 0 } : this.opts.weights,
       });
       this.report.mode = this.opts.mode;
+      if (this.judging !== 'both') this.report.judging = this.judging;
     }
     this.emit();
   }

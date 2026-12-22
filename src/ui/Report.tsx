@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MODE_LABELS, type Report } from '../engine/types';
 import type { Song } from '../music/types';
 import { replayRecording } from './replay';
 import type { HighScore } from '../store/highScores';
-import { useSettings } from '../store/settings';
+import { useSettings, type Settings } from '../store/settings';
+import { activeProfile, DEFAULT_PROFILE } from '../store/profiles';
+import { getTarget, type Target } from '../store/targets';
+import { TargetDialog, TargetResult } from './Targets';
 
 interface Props {
   report: Report;
@@ -183,6 +187,156 @@ function DynamicsChart({ report, song }: { report: Report; song: Song | null }) 
   );
 }
 
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+function runInfo(report: Report): string {
+  const hands = report.hands.length === 2 ? 'both hands' : report.hands[0] === 'R' ? 'right hand' : 'left hand';
+  return `${MODE_LABELS[report.mode]} · ${hands} · ${pct(report.rate)} tempo${report.completed ? '' : ' · stopped early'}`;
+}
+
+function Stats({ report }: { report: Report }) {
+  const j = report.judgments;
+  return (
+    <div className="stat-row">
+      {j ? (
+        <>
+          {j.points !== undefined && j.points > 0 && (
+            <div className="stat">
+              <b>{j.points.toLocaleString()}</b>Points
+            </div>
+          )}
+          <div className="stat">
+            <b>{j.perfect}</b>Perfect
+          </div>
+          <div className="stat">
+            <b>{j.good}</b>Good
+          </div>
+          <div className="stat">
+            <b>{j.miss}</b>Missed
+          </div>
+          <div className="stat">
+            <b>{j.wrong}</b>Wrong
+          </div>
+          <div className="stat">
+            <b>{j.maxCombo}</b>Best combo
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="stat">
+            <b>{pct(report.accuracy)}</b>Accuracy
+          </div>
+          <div className="stat">
+            <b>
+              {report.notesHit}/{report.notesExpected}
+            </b>
+            Notes
+          </div>
+          <div className="stat">
+            <b>{report.extraNotes}</b>Wrong notes
+          </div>
+          {report.playedBpm !== null && (
+            <div className="stat">
+              <b>{report.playedBpm}</b>bpm (target {report.targetBpm})
+            </div>
+          )}
+          {report.tempoStability !== null && (
+            <div className="stat">
+              <b>±{report.tempoStability}%</b>Tempo drift
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function PassChips({ report }: { report: Report }) {
+  return (
+    <div className="chips">
+      {report.passes.map((p, i) => (
+        <span key={i} className={`chip ${p.clean ? 'chip-good' : ''}`}>
+          #{i + 1}: {pct(p.accuracy)} @ {pct(p.rate)}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** The report laid out for paper. It only shows when printing (styles: "the report on paper"). */
+function PrintSheet({ report, song, target, sections }: { report: Report; song: Song | null; target: Target | null; sections: Settings['reportSections'] }) {
+  const me = activeProfile();
+  const player = me.name === DEFAULT_PROFILE.name ? '' : `${me.name} · `;
+  return createPortal(
+    <div className="print-sheet report" aria-hidden="true">
+      <header className="report-head">
+        <div>
+          <div className="eyebrow">{runInfo(report)}</div>
+          <h2>{report.songTitle}</h2>
+          <div className="muted">
+            {song?.composer ? `${song.composer} · ` : ''}
+            {player}
+            {new Date(report.date).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })}
+          </div>
+        </div>
+        <div className="score-badge">
+          <div className="big">{report.score}</div>
+          <Stars n={report.stars} />
+        </div>
+      </header>
+      <Stats report={report} />
+      {target && (
+        <section>
+          <h4>Target</h4>
+          <TargetResult target={target} report={report} song={song} />
+        </section>
+      )}
+      <section>
+        <h4>Bar by bar</h4>
+        <div className="heat-strip">
+          {report.measures.map((m) => (
+            <span key={m.index} className={`heat ${heatClass(m.score)}`}>
+              {m.number}
+            </span>
+          ))}
+        </div>
+        <div className="muted small">Green: 90% or better. Amber: 70% or better. Red: needs work.</div>
+      </section>
+      {sections.tips && (
+        <section className="tips">
+          <h4>Coach's notes</h4>
+          <ul>
+            {report.tips.map((t, i) => (
+              <li key={i}>{t}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {sections.timing && <TimingChart report={report} song={song} />}
+      {sections.tempo && <TempoChart report={report} song={song} />}
+      {sections.dynamics && <DynamicsChart report={report} song={song} />}
+      {report.passes.length > 0 && (
+        <section>
+          <h4>Loop passes</h4>
+          <PassChips report={report} />
+        </section>
+      )}
+      <div className="print-foot">Made with Pianist</div>
+    </div>,
+    document.body,
+  );
+}
+
+/** Opens the print window; "Save as PDF" there makes a file named after the piece. */
+function printReport(report: Report): void {
+  const before = document.title;
+  const d = new Date(report.date);
+  const day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  document.title = `${report.songTitle.replace(/[\\/:*?"<>|]/g, ' ').trim()} - Pianist report ${day}`;
+  window.addEventListener('afterprint', () => (document.title = before), { once: true });
+  window.print();
+}
+
 export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onNext, nextTitle, onFix, onCompare, game }: Props) {
   const sections = useSettings().reportSections;
   const hasMistakes = report.measures.some((m) => m.score !== null && m.score < 0.9);
@@ -204,17 +358,15 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
   };
 
   const j = report.judgments;
-  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  const [target, setTarget] = useState(() => getTarget(report.songId));
+  const [editing, setEditing] = useState(false);
 
   return (
     <div className="modal-back" onClick={onClose}>
       <div className="modal report" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Session report">
         <header className="report-head">
           <div>
-            <div className="eyebrow">
-              {MODE_LABELS[report.mode]} · {report.hands.length === 2 ? 'both hands' : report.hands[0] === 'R' ? 'right hand' : 'left hand'} ·{' '}
-              {Math.round(report.rate * 100)}% tempo{report.completed ? '' : ' · stopped early'}
-            </div>
+            <div className="eyebrow">{runInfo(report)}</div>
             <h2>{report.songTitle}</h2>
           </div>
           <div className="score-badge">
@@ -223,57 +375,21 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
           </div>
         </header>
 
-        <div className="stat-row">
-          {j ? (
-            <>
-              {j.points !== undefined && j.points > 0 && (
-                <div className="stat">
-                  <b>{j.points.toLocaleString()}</b>Points
-                </div>
+        <Stats report={report} />
+
+        {(target || song) && (
+          <section>
+            <h4>
+              Target{' '}
+              {song && (
+                <button className="link-btn" onClick={() => setEditing(true)}>
+                  {target ? 'Change' : 'Set a score, accuracy or tempo to aim for'}
+                </button>
               )}
-              <div className="stat">
-                <b>{j.perfect}</b>Perfect
-              </div>
-              <div className="stat">
-                <b>{j.good}</b>Good
-              </div>
-              <div className="stat">
-                <b>{j.miss}</b>Missed
-              </div>
-              <div className="stat">
-                <b>{j.wrong}</b>Wrong
-              </div>
-              <div className="stat">
-                <b>{j.maxCombo}</b>Best combo
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="stat">
-                <b>{pct(report.accuracy)}</b>Accuracy
-              </div>
-              <div className="stat">
-                <b>
-                  {report.notesHit}/{report.notesExpected}
-                </b>
-                Notes
-              </div>
-              <div className="stat">
-                <b>{report.extraNotes}</b>Wrong notes
-              </div>
-              {report.playedBpm !== null && (
-                <div className="stat">
-                  <b>{report.playedBpm}</b>bpm (target {report.targetBpm})
-                </div>
-              )}
-              {report.tempoStability !== null && (
-                <div className="stat">
-                  <b>±{report.tempoStability}%</b>Tempo drift
-                </div>
-              )}
-            </>
-          )}
-        </div>
+            </h4>
+            {target && <TargetResult target={target} report={report} song={song} />}
+          </section>
+        )}
 
         {game && (
           <section className="game-result">
@@ -337,13 +453,7 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
         {report.passes.length > 0 && (
           <section>
             <h4>Loop passes</h4>
-            <div className="chips">
-              {report.passes.map((p, i) => (
-                <span key={i} className={`chip ${p.clean ? 'chip-good' : ''}`}>
-                  #{i + 1}: {pct(p.accuracy)} @ {Math.round(p.rate * 100)}%
-                </span>
-              ))}
-            </div>
+            <PassChips report={report} />
           </section>
         )}
 
@@ -370,6 +480,9 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
                 : `Loop bars ${song.measures[report.weakRange.from].number}–${song.measures[report.weakRange.to].number}`}
             </button>
           )}
+          <button className="btn" onClick={() => printReport(report)} title="Print it, or choose Save as PDF in the print window">
+            🖨 Print / PDF
+          </button>
           <span className="spacer" />
           {onAgain && (
             <button className={`btn ${onNext ? '' : 'primary'}`} onClick={onAgain}>
@@ -386,6 +499,20 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
           </button>
         </footer>
       </div>
+      <PrintSheet report={report} song={song} target={target} sections={sections} />
+      {editing && song && (
+        // Clicks inside must not reach the report's backdrop.
+        <div onClick={(e) => e.stopPropagation()}>
+          <TargetDialog
+            song={song}
+            target={target}
+            onClose={() => {
+              setEditing(false);
+              setTarget(getTarget(report.songId));
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

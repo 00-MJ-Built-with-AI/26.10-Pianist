@@ -356,7 +356,7 @@ export function App() {
             <EarTraining initialKind={view.kind} onExit={() => setView({ name: 'exercises' })} />
           </Suspense>
         )}
-        {view.name === 'progress' && <Progress songs={[...builtin, ...mine]} />}
+        {view.name === 'progress' && <Progress songs={[...builtin, ...mine]} onOpenSong={(song) => setView({ name: 'play', song, returnTo: 'progress' })} />}
         {view.name === 'settings' && <SettingsPage onCheckup={() => setView({ name: 'checkup' })} />}
         {view.name === 'exam' && (
           <Suspense fallback={loading}>

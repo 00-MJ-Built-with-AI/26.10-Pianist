@@ -312,6 +312,18 @@ export function savePref(key: string, value: unknown): void {
   }
 }
 
+/** Every preference whose name starts with this. */
+export function listPrefs<T>(start: string): T[] {
+  const prefix = `pianist.pref.${profilePrefix()}${start}`;
+  const out: T[] = [];
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) out.push(JSON.parse(localStorage.getItem(key)!) as T);
+  } catch {
+    // unreadable entries are left out
+  }
+  return out;
+}
+
 export function removePref(key: string): void {
   try {
     localStorage.removeItem(`pianist.pref.${profilePrefix()}${key}`);

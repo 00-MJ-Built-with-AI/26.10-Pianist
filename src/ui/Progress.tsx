@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { MODE_LABELS, type Report } from '../engine/types';
 import type { Song } from '../music/types';
 import { dayKey, deleteSession, listDays, listSessions, streak, type Day } from '../store/db';
+import { closestRun, goalsOf, goalsText, listTargets, type Target } from '../store/targets';
 import { ReportView } from './Report';
+import { GoalBars, TargetDialog } from './Targets';
 
 const WEEKS = 15;
 
@@ -12,13 +14,16 @@ function minutes(sec: number): string {
   return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
 }
 
-export function Progress({ songs }: { songs: Song[] }) {
+export function Progress({ songs, onOpenSong }: { songs: Song[]; onOpenSong: (s: Song) => void }) {
   const [sessions, setSessions] = useState<Report[] | null>(null);
   const [days, setDays] = useState<Day[]>([]);
   const [open, setOpen] = useState<Report | null>(null);
+  const [targets, setTargets] = useState<Target[]>(listTargets);
+  const [editing, setEditing] = useState<Target | null>(null);
 
   const load = () => {
-    Promise.all([listSessions(), listDays()])
+    setTargets(listTargets());
+    Promise.all([listSessions(Infinity), listDays()])
       .then(([s, d]) => {
         setSessions(s);
         setDays(d);
@@ -82,6 +87,38 @@ export function Progress({ songs }: { songs: Song[] }) {
       </section>
 
       <section>
+        <h2>Targets</h2>
+        {!targets.length && <div className="empty muted">No targets yet. Open a piece and press 🎯 Target to set a score, accuracy or tempo to aim for.</div>}
+        {targets.map((t) => {
+          const song = songs.find((s) => s.id === t.songId) ?? null;
+          const best = closestRun(t, sessions ?? [], song);
+          return (
+            <div key={t.songId} className="target-item">
+              <div className="target-item-head">
+                <b>{song?.title ?? t.title}</b>
+                <span className={t.reachedAt ? 'chip chip-good' : 'chip'}>
+                  {t.reachedAt ? `🎯 Reached ${new Date(t.reachedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'In progress'}
+                </span>
+                <span className="spacer" />
+                {song && (
+                  <>
+                    <button className="btn" onClick={() => setEditing(t)}>
+                      Change
+                    </button>
+                    <button className="btn primary" onClick={() => onOpenSong(song)}>
+                      Practise
+                    </button>
+                  </>
+                )}
+              </div>
+              {best ? <GoalBars goals={goalsOf(t, best)} /> : <div className="muted small">Aim: {goalsText(t)}. No run of the whole piece yet.</div>}
+            </div>
+          );
+        })}
+        {targets.length > 0 && <div className="muted small">The bars show your closest run so far.</div>}
+      </section>
+
+      <section>
         <h2>Session history</h2>
         {sessions === null ? (
           <div className="muted">Loading…</div>
@@ -101,7 +138,7 @@ export function Progress({ songs }: { songs: Song[] }) {
               </tr>
             </thead>
             <tbody>
-              {sessions.map((r) => (
+              {sessions.slice(0, 200).map((r) => (
                 <tr key={r.id} onClick={() => setOpen(r)}>
                   <td>{new Date(r.date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</td>
                   <td>{r.songTitle}</td>
@@ -134,7 +171,17 @@ export function Progress({ songs }: { songs: Song[] }) {
           </table>
         )}
       </section>
-      {open && <ReportView report={open} song={songs.find((s) => s.id === open.songId) ?? null} onClose={() => setOpen(null)} />}
+      {editing && (
+        <TargetDialog
+          song={songs.find((s) => s.id === editing.songId)!}
+          target={editing}
+          onClose={() => {
+            setEditing(null);
+            load();
+          }}
+        />
+      )}
+      {open && <ReportView report={open} song={songs.find((s) => s.id === open.songId) ?? null} onClose={() => { setOpen(null); load(); }} />}
     </div>
   );
 }

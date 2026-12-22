@@ -112,6 +112,8 @@ export interface Report {
   hands: Hand[];
   source: InputSource | 'none';
   completed: boolean;
+  /** Set when only the rhythm or only the notes were judged. */
+  judging?: Judging;
   score: number; // 0–100
   stars: number; // 0–3
   accuracy: number; // 0–1
