@@ -3199,6 +3199,7 @@ button,
   }
 
   .player-row,
+  .setting,
   .control {
     flex-wrap: wrap;
     max-width: 100%;

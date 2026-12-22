@@ -1,6 +1,6 @@
 # Pianist: status and roadmap
 
-**Live app:** https://pianist-six.vercel.app · **Code:** https://github.com/00-MJ-Built-with-AI/pianist
+**Live app:** https://pianist-six.vercel.app · **Code:** https://github.com/00-MJ-Built-with-AI/26.10-Pianist
 **Last updated:** 23 December 2026
 
 At a glance:
@@ -215,7 +215,7 @@ The top right of the app shows when the version you're running was published. If
 2. **Try it on your own devices**: your computer in Chrome or Edge, and any tablet. Android Chrome supports MIDI; iPad Safari does not, so an iPad can only use the microphone.
 3. ✅ **Automatic deploys** (done 13 Oct 2026). The repository is connected to Vercel, so every push to `main` publishes the site by itself.
 4. **Update the local git address** (optional; I'm not allowed to change it). Pushing still works through GitHub's redirect.
-   `git remote set-url origin https://github.com/00-MJ-Built-with-AI/pianist.git`
+   `git remote set-url origin https://github.com/00-MJ-Built-with-AI/26.10-Pianist.git`
 5. ✅ **Google sign-in key** (received 13 Oct 2026; stored in `src/config.ts`). Sync only uses Pianist's own hidden folder in your Drive (`drive.appdata`). While the Google app is in "Testing", only the test users you added can sign in.
 6. **Try syncing.** Open Settings → **Sync** → **Connect Google Drive** on the live site and sign in with an account that is on the app's test-user list. Then do the same on a second device. If it says the Google Drive API is not switched on, open the Google Cloud console → APIs & Services → Library → **Google Drive API** → **Enable**, and try again. I can't sign in for you, so this part is only tested with a stand-in for Google Drive.
 7. **Copyrighted songs** (for example "Leaves from the Vine" or "Let It Go"): get a legal MIDI or MusicXML file (buy it or download a licensed one) and drag it into the library. You can also transcribe a recording you own. They can't be bundled in the public app.
