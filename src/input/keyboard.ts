@@ -1,4 +1,6 @@
+import { getSettings } from '../store/settings';
 import { inputHub } from './hub';
+import { actionFor, forControl } from './shortcuts';
 
 // Two rows of the computer keyboard laid out like piano keys (DAW style). Z / X shift octaves.
 const KEY_OFFSETS: Record<string, number> = {
@@ -7,11 +9,20 @@ const KEY_OFFSETS: Record<string, number> = {
 };
 
 const KEY_LETTERS: Record<string, string> = { Semicolon: ';', Quote: "'" };
-const PC_KEYS = Object.entries(KEY_OFFSETS).map(([code, off]) => ({ off, letter: KEY_LETTERS[code] ?? code.slice(3) }));
+const PC_KEYS = Object.entries(KEY_OFFSETS).map(([code, off]) => ({ code, off, letter: KEY_LETTERS[code] ?? code.slice(3) }));
 
 /** The computer key that plays this pitch right now (with the current octave), if any. */
 export function pcKeyFor(pitch: number): string | null {
-  return PC_KEYS.find((k) => k.off === pitch - baseOctaveC)?.letter ?? null;
+  const key = PC_KEYS.find((k) => k.off === pitch - baseOctaveC);
+  return key && !isShortcut(key.code) ? key.letter : null;
+}
+
+/** A key the player made a shortcut no longer plays a note. */
+const isShortcut = (code: string) => actionFor(code, getSettings().shortcuts) !== null;
+
+/** Does this computer key play the piano (or change its octave)? */
+export function isPianoKey(code: string): boolean {
+  return code in KEY_OFFSETS || code === 'KeyZ' || code === 'KeyX';
 }
 
 let baseOctaveC = 60;
@@ -27,14 +38,9 @@ export function onKeyboardBase(l: (base: number) => void): () => void {
   return () => listeners.delete(l);
 }
 
-function isTyping(target: EventTarget | null): boolean {
-  const el = target as HTMLElement | null;
-  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
-}
-
 export function installComputerKeyboard(): () => void {
   const onDown = (e: KeyboardEvent) => {
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || forControl(e.target, e.code) || (isPianoKey(e.code) && isShortcut(e.code))) return;
     if (e.code === 'KeyZ' || e.code === 'KeyX') {
       baseOctaveC = Math.max(24, Math.min(96, baseOctaveC + (e.code === 'KeyZ' ? -12 : 12)));
       listeners.forEach((l) => l(baseOctaveC));

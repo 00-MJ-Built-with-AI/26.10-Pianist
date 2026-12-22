@@ -3220,3 +3220,53 @@ button,
     padding-right: 4px;
   }
 }
+
+/* ---------- keyboard shortcuts */
+
+.shortcut-grid,
+.shortcut-help {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 4px 28px;
+  margin-bottom: 14px;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+}
+
+.shortcut-row > span {
+  flex: 1;
+}
+
+.key-btn {
+  min-width: 58px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  background: var(--bg3);
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.key-btn.unset {
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+.key-btn.learning {
+  border-color: var(--accent);
+  color: var(--accent);
+  opacity: 1;
+}
+
+.hint .link-btn {
+  pointer-events: auto;
+  font-size: inherit;
+}

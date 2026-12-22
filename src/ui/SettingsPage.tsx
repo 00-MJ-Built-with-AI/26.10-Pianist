@@ -20,6 +20,7 @@ import { Calibrate } from './Calibrate';
 import { DisplayOptionsForm } from './DisplayMenu';
 import { say } from './feedback';
 import { SyncPanel } from './SyncPanel';
+import { ShortcutSettings } from './ShortcutSettings';
 import { MetronomeFadeRow, ModeOptionsForm } from './ModeOptions';
 
 function Slider(props: { label: string; hint?: string; value: number; min: number; max: number; step: number; unit?: string; onChange: (v: number) => void }) {
@@ -86,6 +87,7 @@ const SECTIONS: Array<[string, string]> = [
   ['sound', 'Sound'],
   ['look', 'Look'],
   ['sheet', 'Sheet music'],
+  ['shortcuts', 'Keyboard'],
   ['controls', 'Hands-free'],
   ['feedback', 'Score & feedback'],
   ['plan', 'Daily plan'],
@@ -468,6 +470,10 @@ export function SettingsPage({ onCheckup }: { onCheckup?: () => void }) {
           ]}
           onChange={(v) => set({ scoreLayout: v })}
         />
+      </Section>
+
+      <Section id="shortcuts" title="Keyboard shortcuts">
+        <ShortcutSettings />
       </Section>
 
       <Section id="controls" title="Hands-free control">

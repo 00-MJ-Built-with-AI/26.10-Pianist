@@ -113,6 +113,8 @@ metronome with count-in, A–B bar loops (click bars in the score) with automati
 * **Players**: separate profiles with their own progress, history, lists and settings (songs are shared).
 * **Practice**: Relaxed / Normal / Strict presets or custom timing windows, clean-pass level, speed-up step and
   maximum; guide notes that softly play your part.
+* **Keyboard shortcuts**: 22 actions (`src/input/shortcuts.ts`), each with a key of your choice; a piano key (A–P row)
+  used as a shortcut stops playing its note. `?` on the practice screen lists them.
 * **Metronome**: 0–2 bar count-in, beats or eighths, accented downbeat, beep / wood block / cowbell.
 * **Sound**: concert grand, bright, mellow or electric piano; room reverb.
 * **Look**: dark, light or high-contrast theme; hand colours (incl. a colour-blind preset); falling-note speed and

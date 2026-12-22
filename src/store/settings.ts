@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { profilePrefix, settingsKey } from './profiles';
+import type { Shortcuts } from '../input/shortcuts';
 
 /** How strictly playing is judged. */
 export interface Tuning {
@@ -139,6 +140,8 @@ export interface Settings {
   // Hands-free control
   handsFree: boolean;
   controls: Partial<Record<ControlAction, ControlTrigger>>;
+  /** Computer keys chosen for the practice screen (only those that differ from the defaults). */
+  shortcuts: Shortcuts;
   // Feedback
   scoreWeights: ScoreWeights;
   reportSections: { tips: boolean; timing: boolean; tempo: boolean; dynamics: boolean };
@@ -199,6 +202,7 @@ const DEFAULTS: Settings = {
   scoreLayout: 'line',
   handsFree: false,
   controls: {},
+  shortcuts: {},
   scoreWeights: { notes: 3, timing: 1, tempo: 1, dynamics: 1 },
   reportSections: { tips: true, timing: true, tempo: true, dynamics: true },
   sfx: false,
@@ -248,6 +252,7 @@ function load(): Settings {
       planItems: { ...DEFAULTS.planItems, ...saved.planItems },
       reminder: { ...DEFAULTS.reminder, ...saved.reminder },
       controls: { ...saved.controls },
+      shortcuts: { ...saved.shortcuts },
       modes: {
         learn: { ...DEFAULTS.modes.learn, ...saved.modes?.learn },
         practice: { ...DEFAULTS.modes.practice, ...saved.modes?.practice },

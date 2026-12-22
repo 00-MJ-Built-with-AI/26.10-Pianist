@@ -31,6 +31,8 @@ import { addHighScore, highScores, type HighScore } from '../store/highScores';
 import { updateSettings } from '../store/settings';
 import { describeSetup, forgetSetup, loadSetup, loadSongMode, saveSetup, saveSongMode, validLoop as fitLoop, type OtherHand } from '../store/songSetup';
 import { onKeyboardBase } from '../input/keyboard';
+import { actionFor, forControl, keyName, keyOf, type ShortcutAction } from '../input/shortcuts';
+import { ShortcutHelp } from './ShortcutSettings';
 
 const MODES: ModeKind[] = ['learn', 'practice', 'audition', 'roll', 'listen'];
 
@@ -789,36 +791,124 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
 
   beginRef.current = begin;
 
-  // Space starts / stops, Escape stops or closes the report.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement;
-      if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') return;
-      const s = sessionRef.current;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        if (running || countdown !== null) stop();
-        else if (!report) begin();
-      } else if (e.code === 'Escape') {
-        if (running || countdown !== null) stop();
-        else if (report) setReport(null);
-      } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
-        e.preventDefault();
-        const forward = e.code === 'ArrowRight';
+  // Computer-keyboard shortcuts (Settings → Keyboard). Returns false when the key has nothing to do right now.
+  const shortcut = (a: ShortcutAction): boolean => {
+    const s = sessionRef.current;
+    const now = performance.now();
+    const busy = running || countdown !== null;
+    if (report && a !== 'restart') return false;
+    const chooseHands = (R: boolean, L: boolean, name: string) => {
+      setHands({ R, L });
+      setToast(name);
+    };
+    const tempo = (step: number) => {
+      const r = Math.max(0.25, Math.min(1.5, Math.round((rate + step) * 20) / 20));
+      setRate(r);
+      setToast(`Tempo ${Math.round(r * 100)}%`);
+    };
+    switch (a) {
+      case 'startStop':
+        if (busy) stop();
+        else begin();
+        return true;
+      case 'restart':
+        if (countdown !== null) return true;
+        setReport(null);
+        begin();
+        return true;
+      case 'prevBar':
+      case 'nextBar': {
+        const forward = a === 'nextBar';
         if (running && s) {
-          if (forward) s.nextBar(performance.now());
-          else s.previousBar(performance.now());
-        } else if (!report && !loopOn) {
+          if (forward) s.nextBar(now);
+          else s.previousBar(now);
+        } else if (!loopOn) {
           setStartMeasure((m) => Math.max(0, Math.min(song.measures.length - 1, m + (forward ? 1 : -1))));
         }
-      } else if (e.code === 'Enter' && running && s?.canSkip) {
-        e.preventDefault();
-        s.skip(performance.now());
+        return true;
       }
+      case 'skip':
+        if (!running || !s?.canSkip) return false;
+        s.skip(now);
+        return true;
+      case 'slower':
+        tempo(-0.05);
+        return true;
+      case 'faster':
+        tempo(0.05);
+        return true;
+      case 'metronome':
+        setMetronome(!metronome);
+        setToast(`Metronome ${metronome ? 'off' : 'on'}`);
+        return true;
+      case 'score':
+        if (song.scoreXml) setScoreOn({ ...scoreOn, [mode]: !scoreOn[mode] });
+        return true;
+    }
+    // The rest changes what is played, so it waits until the run is over.
+    if (busy) return true;
+    switch (a) {
+      case 'left':
+        chooseHands(false, true, 'Left hand');
+        break;
+      case 'both':
+        chooseHands(true, true, 'Both hands');
+        break;
+      case 'right':
+        chooseHands(true, false, 'Right hand');
+        break;
+      case 'loop':
+        setLoopOn(!loopOn);
+        setToast(loopOn ? 'Loop off' : `Looping bars ${song.measures[loop.from].number || 'pickup'}–${song.measures[loop.to].number}`);
+        break;
+      case 'wait':
+        if (!canWait) break;
+        setWaitBy({ ...waitBy, [mode]: !wait });
+        setToast(wait ? 'Keep going' : 'Wait for me');
+        break;
+      case 'memorize':
+        if (!canMemorize) break;
+        setMemoOn(!memoOn);
+        setToast(`Memorize ${memoOn ? 'off' : 'on'}`);
+        break;
+      case 'keyDown':
+        if (transpose > tMin) setTranspose(transpose - 1);
+        break;
+      case 'keyUp':
+        if (transpose < tMax) setTranspose(transpose + 1);
+        break;
+      default:
+        switchMode(a);
+        setToast(MODE_LABELS[a]);
+    }
+    return true;
+  };
+  const shortcutRef = useRef(shortcut);
+  shortcutRef.current = shortcut;
+  const [keysOpen, setKeysOpen] = useState(false);
+  const dialogOpen = keysOpen || coachDialog || comparing;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || forControl(e.target, e.code)) return;
+      if (e.code === 'Escape') {
+        if (keysOpen) setKeysOpen(false);
+        else if (running || countdown !== null) stop();
+        else if (report && !dialogOpen) setReport(null);
+        return;
+      }
+      if (dialogOpen) return;
+      if (e.key === '?') {
+        if (!running) setKeysOpen(true);
+        return;
+      }
+      const a = actionFor(e.code, getSettings().shortcuts);
+      // Holding a key repeats only what makes sense to repeat.
+      if (!a || (e.repeat && !['prevBar', 'nextBar', 'slower', 'faster'].includes(a))) return;
+      if (shortcutRef.current(a)) e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [running, report, begin, stop, loopOn, song, countdown]);
+  }, [running, report, stop, countdown, keysOpen, dialogOpen]);
 
   useEffect(() => {
     if (!toast) return;
@@ -975,7 +1065,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           </span>
         )}
         {full && (running ? (
-          <div className="group transport" title="Move while playing (← → keys)">
+          <div className="group transport" title="Move while playing">
             <button className="seg" onClick={() => sessionRef.current?.previousBar(performance.now())} aria-label="Previous bar">
               ⏮
             </button>
@@ -983,14 +1073,14 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
               ⏭
             </button>
             {sessionRef.current?.canSkip && (
-              <button className="seg" onClick={() => sessionRef.current?.skip(performance.now())} title="Skip the notes you're stuck on (Enter)">
+              <button className="seg" onClick={() => sessionRef.current?.skip(performance.now())} title="Skip the notes you're stuck on">
                 Skip note
               </button>
             )}
           </div>
         ) : (
           !loopOn && (
-            <div className="group transport" title="Where to start (← → keys, or click a bar in the score)">
+            <div className="group transport" title="Where to start (or click a bar in the score)">
               <span className="label">From bar</span>
               <button className="seg" disabled={startMeasure <= 0} onClick={() => setStartMeasure(startMeasure - 1)} aria-label="Start one bar earlier">
                 ◀
@@ -1291,8 +1381,10 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             <div className="hint">
               <b>{MODE_LABELS[mode]}.</b> {canWait && !wait ? KEEP_GOING_HELP : MODE_HELP[mode]}
               <div className="muted small">
-                Press <kbd>Space</kbd> or Start. {showScore ? 'Click a bar in the score to start there (or to loop it when Loop is on). ' : ''}
-                <kbd>←</kbd>/<kbd>→</kbd> move by a bar while playing.
+                Press {keyOf('startStop', settings.shortcuts) && <><kbd>{keyName(keyOf('startStop', settings.shortcuts))}</kbd> or </>}Start. {showScore ? 'Click a bar in the score to start there (or to loop it when Loop is on). ' : ''}
+                <button className="link-btn" onClick={() => setKeysOpen(true)}>
+                  All keyboard shortcuts (?)
+                </button>
                 {pianoState === 'loading' ? ' Loading piano sound…' : ''}
               </div>
             </div>
@@ -1361,6 +1453,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           onClose={() => setCoachDialog(false)}
         />
       )}
+      {keysOpen && <ShortcutHelp onClose={() => setKeysOpen(false)} />}
       {comparing && report && <CompareTakes report={report} onClose={() => setComparing(false)} />}
       {report && (
         <ReportView
