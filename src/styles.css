@@ -3178,3 +3178,44 @@ button,
   border-color: var(--accent);
   color: var(--accent);
 }
+
+.catalog .lib-tools select {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* ---------- phones: nothing wider than the screen */
+
+@media (max-width: 640px) {
+  .nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .nav .tab {
+    padding: 8px 6px;
+    font-size: 14px;
+  }
+
+  .player-row,
+  .control {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .control .btn {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .history {
+    font-size: 12px;
+  }
+
+  .history th,
+  .history td {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}
