@@ -29,6 +29,7 @@ import { ViewStrip } from './ViewStrip';
 import { CompareTakes } from './CompareTakes';
 import { addHighScore, highScores, type HighScore } from '../store/highScores';
 import { updateSettings } from '../store/settings';
+import { describeSetup, forgetSetup, loadSetup, loadSongMode, saveSetup, saveSongMode, validLoop as fitLoop, type OtherHand } from '../store/songSetup';
 import { onKeyboardBase } from '../input/keyboard';
 
 const MODES: ModeKind[] = ['learn', 'practice', 'audition', 'roll', 'listen'];
@@ -54,18 +55,6 @@ export interface PlayerPreset {
 }
 
 type WaitMode = 'learn' | 'practice' | 'roll';
-type OtherHand = 'app' | 'mute' | 'hide';
-
-/** What each mode remembers (per piece) when "each mode remembers its setup" is on. */
-interface ModeSetup {
-  hands: Record<Hand, boolean>;
-  otherHand: OtherHand;
-  rate: number;
-  metronome: boolean;
-  loopOn: boolean;
-  loop: { from: number; to: number };
-  autoSpeed: boolean;
-}
 
 const HAND_ORDER: Hand[][] = [['R'], ['L'], ['R', 'L']];
 
@@ -86,7 +75,10 @@ interface Props {
 export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, onEdit, onExit, onSaved, onReport }: Props) {
   const settings = useSettings();
   const id = baseSong.id;
-  const [transpose, setTranspose] = useState<number>(() => preset?.transpose ?? loadPref(`transpose.${id}`, 0));
+  // A guided start (today's plan, the mock exam) brings its own hands, tempo or loop: it neither uses nor changes what this piece remembers.
+  const guided = !!preset && (preset.hands !== undefined || preset.rate !== undefined || preset.loop !== undefined);
+  const recall = !guided && settings.rememberSongs;
+  const [transpose, setTranspose] = useState<number>(() => preset?.transpose ?? (recall ? loadPref(`transpose.${id}`, 0) : 0));
   // Everything below works on the (possibly transposed) song.
   // A coach step can practise the passage in a rhythm variation (dotted, reverse dotted).
   const [variant, setVariant] = useState<Variant | null>(null);
@@ -94,22 +86,18 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
   const pendingLaunch = useRef<SessionOptions | null>(null);
   const song = useMemo(() => applyVariant(transposeSong(baseSong, transpose), variant), [baseSong, transpose, variant]);
   const [tMin, tMax] = useMemo(() => transposeRange(baseSong), [baseSong]);
-  const [mode, setMode] = useState<ModeKind>(() => preset?.mode ?? loadPref<ModeKind>('mode', 'learn'));
-  const setupKey = (m: ModeKind) => `setup.${id}.${m}`;
-  const [initialSetup] = useState<ModeSetup | null>(() =>
-    !preset && getSettings().rememberPerMode ? loadPref<ModeSetup | null>(setupKey(loadPref<ModeKind>('mode', 'learn')), null) : null,
-  );
+  const [mode, setMode] = useState<ModeKind>(() => preset?.mode ?? (recall ? loadSongMode(id) : null) ?? loadPref<ModeKind>('mode', 'learn'));
+  const [initialSetup] = useState(() => (recall ? loadSetup(id, mode, settings.rememberPerMode) : null));
   const [hands, setHands] = useState<Record<Hand, boolean>>(() =>
     preset?.hands
       ? { R: preset.hands.includes('R'), L: preset.hands.includes('L') }
-      : (initialSetup?.hands ?? loadPref(`hands.${id}`, { R: true, L: true })),
+      : (initialSetup?.hands ?? { R: true, L: true }),
   );
   const [otherHand, setOtherHand] = useState<OtherHand>(() => initialSetup?.otherHand ?? loadPref<OtherHand>('otherHand', 'app'));
-  const [rate, setRate] = useState<number>(() => preset?.rate ?? initialSetup?.rate ?? loadPref(`rate.${id}`, 1));
+  const [rate, setRate] = useState<number>(() => preset?.rate ?? initialSetup?.rate ?? 1);
   const [metronome, setMetronome] = useState(() => initialSetup?.metronome ?? false);
   const firstBar = song.measures[0].number === 0 && song.measures.length > 1 ? 1 : 0;
-  const validLoop = (l: { from: number; to: number } | undefined | null) =>
-    l && l.from >= 0 && l.to < song.measures.length && l.from <= l.to ? l : null;
+  const validLoop = (l: { from: number; to: number } | undefined | null) => fitLoop(l, song.measures.length);
   const [loopOn, setLoopOn] = useState(() => !!preset?.loop || (!!initialSetup?.loopOn && !!validLoop(initialSetup.loop)));
   const [loop, setLoop] = useState(
     () => preset?.loop ?? validLoop(initialSetup?.loop) ?? { from: firstBar, to: Math.min(song.measures.length - 1, firstBar + 3) },
@@ -132,7 +120,10 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
   const [coach, setCoach] = useState<{ steps: CoachStep[]; index: number } | null>(null);
   const [coachDialog, setCoachDialog] = useState(false);
   const runStepRef = useRef<(index: number) => void>(() => {});
-  const [waitBy, setWaitBy] = useState<Record<WaitMode, boolean>>(() => loadPref('waitBy', { learn: true, practice: true, roll: false }));
+  const [waitBy, setWaitBy] = useState<Record<WaitMode, boolean>>(() => ({
+    ...loadPref('waitBy', { learn: true, practice: true, roll: false }),
+    ...(initialSetup?.wait !== undefined && { [mode]: initialSetup.wait }),
+  }));
   const canWait = mode === 'learn' || mode === 'practice' || mode === 'roll';
   const wait = canWait ? waitBy[mode as WaitMode] : true;
   const [scoreOn, setScoreOn] = useState<Record<ModeKind, boolean>>(() =>
@@ -261,36 +252,60 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
     barVisibility,
   };
 
-  useEffect(() => savePref('mode', mode), [mode]);
-  useEffect(() => savePref(`hands.${song.id}`, hands), [hands, song.id]);
-  useEffect(() => savePref(`rate.${song.id}`, rate), [rate, song.id]);
-  // Each mode remembers its own setup for this piece (not while the coach or a fix loop drives the toolbar).
+  // The piece remembers how it was practised (not while a guided start, the coach or a fix loop drives the toolbar).
+  const setupTouched = useRef(false);
   useEffect(() => {
-    if (!settings.rememberPerMode || coachRef.current || fixRef.current) return;
-    const setup: ModeSetup = { hands, otherHand, rate, metronome, loopOn, loop, autoSpeed };
-    savePref(setupKey(mode), setup);
+    // Opening a piece changes nothing yet.
+    if (!setupTouched.current) {
+      setupTouched.current = true;
+      return;
+    }
+    if (guided || coachRef.current || fixRef.current) return;
+    savePref('mode', mode);
+    savePref('otherHand', otherHand);
+    savePref('waitBy', waitBy);
+    if (!settings.rememberSongs) return;
+    saveSongMode(id, mode);
+    savePref(`transpose.${id}`, transpose);
+    saveSetup(id, mode, settings.rememberPerMode, { hands, otherHand, rate, metronome, loopOn, loop, autoSpeed, wait });
+  }, [id, guided, hands, otherHand, rate, metronome, loopOn, loop, autoSpeed, wait, waitBy, transpose, mode, settings.rememberPerMode, settings.rememberSongs]);
+  const setupParts = describeSetup({ hands, rate, loopOn, loop, metronome, transpose }, (i) => (song.measures[i].number ? String(song.measures[i].number) : 'pickup'));
+  // Say so when a piece opens with an earlier setup, so a slow tempo or a single hand is no surprise.
+  useEffect(() => {
+    if (recall && setupParts.length) setToast(`As you left it: ${setupParts.join(', ')}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hands, otherHand, rate, metronome, loopOn, loop, autoSpeed, mode, settings.rememberPerMode]);
+  }, []);
+  const resetSetup = () => {
+    if (!guided) forgetSetup(id);
+    setHands({ R: true, L: true });
+    setOtherHand('app');
+    setRate(1);
+    setMetronome(false);
+    setLoopOn(false);
+    setAutoSpeed(true);
+    setTranspose(0);
+    setStartMeasure(0);
+    setToast('Back to both hands, full tempo and the original key');
+  };
   const switchMode = (m: ModeKind) => {
     if (m === mode) return;
     setMode(m);
     setAudition({ open: false, restarts: 0 });
-    if (!getSettings().rememberPerMode) return;
-    const next = loadPref<ModeSetup | null>(setupKey(m), null);
+    if (!recall || !settings.rememberPerMode) return;
+    const next = loadSetup(id, m, true);
     if (!next) return;
-    setHands(next.hands);
-    setOtherHand(next.otherHand);
-    setRate(next.rate);
-    setMetronome(next.metronome);
+    if (next.hands) setHands(next.hands);
+    if (next.rate !== undefined) setRate(next.rate);
+    if (next.loop === undefined) return; // never used in this mode: only the hands and tempo carry over
+    if (next.otherHand) setOtherHand(next.otherHand);
+    setMetronome(!!next.metronome);
     const l = validLoop(next.loop);
     if (l) setLoop(l);
-    setLoopOn(next.loopOn && !!l);
-    setAutoSpeed(next.autoSpeed);
+    setLoopOn(!!next.loopOn && !!l);
+    setAutoSpeed(next.autoSpeed ?? true);
+    if (next.wait !== undefined) setWaitBy((w) => ({ ...w, [m]: next.wait! }));
   };
-  useEffect(() => savePref('otherHand', otherHand), [otherHand]);
   useEffect(() => savePref('scoreOn', scoreOn), [scoreOn]);
-  useEffect(() => savePref('waitBy', waitBy), [waitBy]);
-  useEffect(() => savePref(`transpose.${id}`, transpose), [transpose, id]);
 
   const finished = useCallback(
     async (s: Session) => {
@@ -1156,6 +1171,16 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             </button>
           )}
         </div>
+
+        {setupParts.length > 0 && !running && (
+          <button
+            className="btn ghost"
+            onClick={resetSetup}
+            title={`Now: ${setupParts.join(', ')}. ${settings.rememberSongs ? 'Pianist remembers this for the piece. ' : ''}Click to go back to both hands, full tempo, no loop and the original key.`}
+          >
+            ↺ Reset setup
+          </button>
+        )}
 
         <span className="spacer" />
         <ModeOptionsMenu

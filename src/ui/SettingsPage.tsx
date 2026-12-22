@@ -291,6 +291,12 @@ export function SettingsPage({ onCheckup }: { onCheckup?: () => void }) {
 
       <Section id="modes" title="Practice modes">
         <Toggle
+          label="Reopen each piece the way I left it"
+          hint="Its mode, tempo, hands, loop, key, metronome and Wait for me. Off: every piece opens with both hands at full tempo."
+          checked={s.rememberSongs}
+          onChange={(v) => set({ rememberSongs: v })}
+        />
+        <Toggle
           label="Each mode remembers its setup"
           hint="Learn, Practice, Audition, Piano Roll and Listen each keep their own tempo, hands, metronome, loop and wait choices for every piece."
           checked={s.rememberPerMode}

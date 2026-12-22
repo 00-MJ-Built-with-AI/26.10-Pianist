@@ -112,6 +112,8 @@ export interface Settings {
   fadeAfterBars: number;
   /** Each mode keeps its own tempo, hands, metronome, loop and wait choices. */
   rememberPerMode: boolean;
+  /** Reopen each piece the way it was left (mode, tempo, hands, loop, key). */
+  rememberSongs: boolean;
   // Practice
   strictness: 'relaxed' | 'normal' | 'strict' | 'custom';
   tuning: Tuning; // used when strictness is custom
@@ -177,6 +179,7 @@ const DEFAULTS: Settings = {
   metronomeFade: 'off',
   fadeAfterBars: 2,
   rememberPerMode: true,
+  rememberSongs: true,
   strictness: 'normal',
   tuning: { ...TUNING_PRESETS.normal },
   countInBars: 1,
@@ -299,6 +302,14 @@ export function loadPref<T>(key: string, fallback: T): T {
 export function savePref(key: string, value: unknown): void {
   try {
     localStorage.setItem(`pianist.pref.${profilePrefix()}${key}`, JSON.stringify(value));
+  } catch {
+    // ignore
+  }
+}
+
+export function removePref(key: string): void {
+  try {
+    localStorage.removeItem(`pianist.pref.${profilePrefix()}${key}`);
   } catch {
     // ignore
   }

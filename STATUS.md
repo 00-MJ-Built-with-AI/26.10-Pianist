@@ -8,7 +8,7 @@ At a glance:
 | | |
 | --- | --- |
 | ✅ Built and live | 100+ features (below) |
-| ⏳ Agreed and still to build | 34 features, in the order agreed |
+| ⏳ Agreed and still to build | 33 features, in the order agreed |
 | 🙋 Needs you | 7 things only you can do (2 more already done), and 6 decisions to make before those features are built |
 
 The top right of the app shows when the version you're running was published. If a newer one is online, it turns into an **Update available** button.
@@ -51,6 +51,7 @@ The top right of the app shows when the version you're running was published. If
   - special steps: Listen first, From memory, and Eyes on the sheet;
   - a routine attached to a piece, so its Coach button starts it straight away.
 - **Memorize** (Learn and Practice): each bar you play cleanly fades a step on the sheet, in the falling notes and in the key lights, until you play it by heart. A mistake brings it back a step. Hold **Shift** or the peek button to look. Progress is kept per piece and per hand.
+- **Each piece reopens the way you left it**: mode, tempo, hands, loop, key, metronome and Wait for me. Pianist tells you what it brought back, and **Reset setup** goes back to a plain start. Today's plan and the mock exam don't change what a piece remembers.
 - **Simple view**: only the piece, Start, hands and tempo. Everything else is behind **More**, and one click brings the full view back.
 - Hands-free control: spare piano keys or pedals act as Start/Stop, Restart, Next bar, Previous bar and Skip.
 
@@ -142,12 +143,12 @@ The top right of the app shows when the version you're running was published. If
 
 🙋 marks features that need a decision from you first (see the next section).
 
-**Step 2: the 15 features chosen earlier** (1–4 done 13 Oct 2026, 15 done 23 Dec 2026)
+**Step 2: the 15 features chosen earlier** (1–4 done 13 Oct 2026, 5 and 15 done 23 Dec 2026)
 1. ✅ **Your own coach routines**
 2. ✅ **Custom ear training**
 3. ✅ **Custom exercises**
 4. ✅ **Transcriber presets**
-5. **Remember settings per song**: tempo, key, hands and loop for each piece. Partly done: each mode already remembers its setup per piece.
+5. ✅ **Remember settings per song**
 6. **Custom keyboard shortcuts**: choose your own computer keys for Start, Next bar and so on.
 7. **Report targets and PDF**: set goals (score, accuracy, tempo), and print or save reports as PDF.
 8. **Weekly progress report** 🙋: a summary of the week.
@@ -252,3 +253,4 @@ All other features can be built without further input.
 | 13 Oct 2026 | Automatic publishing from GitHub turned on; Google sign-in key for sync added |
 | 13 Oct 2026 | Your own coach routines, custom ear drills, custom exercises (patterns, chord drills, rhythms, warm-ups), transcriber presets and batch transcription |
 | 23 Dec 2026 | Catalog of 105 public-domain pieces, Memorize, Simple view and Google Drive sync. Sheet music now shows triplets, thirty-second notes and time changes, and writes sharps and flats more naturally. Fixed: imported minor-key MIDI files showed the wrong key signature |
+| 23 Dec 2026 | Every piece reopens the way you left it, with a Reset setup button. Fixed: today's plan and the mock exam used to overwrite a piece's saved tempo, hands and key |

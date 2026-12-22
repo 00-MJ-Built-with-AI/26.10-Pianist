@@ -50,7 +50,8 @@ metronome with count-in, A–B bar loops (click bars in the score) with automati
 * **Piano Roll**: game rules — lives, perfect-only, combo multiplier, points and a high-score table — and a
   read-ahead challenge (notes fade out before the line, or appear late).
 * **Judge** notes & rhythm, rhythm only (any key counts) or notes only (any timing counts).
-* **Each mode remembers its setup** (tempo, hands, metronome, loop, speed-up) per piece.
+* **Each piece reopens the way it was left** (mode, tempo, hands, loop, key, metronome, wait), with one setup per mode or
+  one shared by all modes (Settings → Practice modes). *Reset setup* clears it. `src/store/songSetup.ts`.
 * **Mock exam** (Exercises): scales, up to three pieces and sight-reading, each performed as an Audition, combined
   into one mark (pieces 60 %, scales 20 %, sight-reading 20 %) with Pass / Merit / Distinction and a history.
 
