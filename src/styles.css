@@ -765,8 +765,9 @@ section {
 
 .player-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
   padding: 10px 16px;
   background: var(--bg2);
   border-bottom: 1px solid var(--line);
@@ -775,7 +776,7 @@ section {
 .song-title {
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  min-width: 130px;
 }
 
 .song-title h1 {

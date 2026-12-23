@@ -3,6 +3,7 @@ import { resumeAudio } from '../audio/audio';
 import { piano } from '../audio/piano';
 import type { KeyKind } from '../engine/controllers';
 import { inputHub } from '../input/hub';
+import { addPracticeTime } from '../store/db';
 import { useSettings } from '../store/settings';
 import { Stage } from './stage';
 
@@ -206,4 +207,13 @@ export function useNotes(on: boolean, fn: (n: import('../input/hub').PlayedNote)
   const ref = useRef(fn);
   ref.current = fn;
   useEffect(() => (on ? inputHub.onNote((n) => ref.current(n)) : undefined), [on]);
+}
+
+/** Counts time spent in a tool as practice, while `active`. */
+export function useToolTime(active: boolean): void {
+  useEffect(() => {
+    if (!active) return;
+    const t0 = performance.now();
+    return () => void addPracticeTime(Math.min(1800, (performance.now() - t0) / 1000)).catch(() => {});
+  }, [active]);
 }

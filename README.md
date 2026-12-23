@@ -104,6 +104,8 @@ metronome with count-in, A–B bar loops (click bars in the score) with automati
 * **Band, duet partner and chords** (`src/music/chords.ts`, `band.ts`, `src/audio/band.ts`): the harmony of any piece is found bar by bar; the band's drums, bass and electric piano are synthesised in the browser and follow the session clock.
 * **Chord charts** (`src/ui/ChordCharts.tsx`): play from chord symbols in any voicing. The tools on the Exercises page are listed in `src/ui/tools.ts`.
 * **Sound recordings** (`src/audio/capture.ts`, `src/store/takes.ts`): kept in their own local database, never synced; the oldest unkept ones make room for new ones.
+* **Training tools** (`src/music/games.ts`, `rhythmDrill.ts`, `theory.ts`, `metronome.ts`, `src/engine/touch.ts`, `sightTest.ts`): the logic is separate from the screens in `src/ui` and tested. Notation in the games is drawn as SVG (`src/ui/MusicSvg.tsx`).
+* **Free play** (`src/ui/FreePlay.tsx`, `src/music/key.ts`): the key is estimated from how long each note sounds (Krumhansl's key profiles).
 * **Weekly report** (`src/store/week.ts`, `src/ui/WeekReport.tsx`): Monday to Sunday, worked out from the saved history; printable, and
   offered once at the start of a new week.
 * **Milestones and weekly challenge** (`src/store/milestones.ts`, `challenge.ts`, `achievements.ts`): counted from the history after

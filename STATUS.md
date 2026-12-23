@@ -8,7 +8,7 @@ At a glance:
 | | |
 | --- | --- |
 | ✅ Built and live | 100+ features (below) |
-| ⏳ Agreed and still to build | 24 features, in the order agreed |
+| ⏳ Agreed and still to build | 17 features, in the order agreed |
 | 🙋 Needs you | 7 things only you can do (2 more already done), and 4 decisions to make before those features are built |
 
 The top right of the app shows when the version you're running was published. If a newer one is online, it turns into an **Update available** button.
@@ -121,6 +121,13 @@ The top right of the app shows when the version you're running was published. If
 - **Pedal training** (MIDI, with a pedal): four drills for clean sustain-pedal changes, from one hand at your own pace to quick changes with the metronome, plus pedalling with the beat. Every chord is judged (blurred, gap, lifted late, let go too soon), a diagram shows your keys and foot next to how it should look, and you get a tip at the end. Any major key, four chord progressions. *Tested with simulated playing only; the limits may need tuning on your piano.*
 - **Mock exam**: scales, pieces and sight-reading combined into one mark, graded Pass, Merit or Distinction, with a history.
 - **Chord charts**: play from chord names, waiting for you or with the band. Any position counts. Write your own charts, use the ready-made ones, or open any piece as a lead sheet while Pianist plays the tune. A chart can become a piece in your library.
+- **Note-reading games**: 30 seconds to 2 minutes of naming notes, finding keys, going from letter to key, and key signatures. Up to five levels each, records, and a list of the notes you're slowest at.
+- **Rhythm trainer**: tap rhythms you see, or clap back rhythms you hear, with a piano key, Space, the screen or real claps (microphone). Six levels, from quarter notes to syncopation and triplets, and every note is coloured by how close you were.
+- **Theory lessons**: 15 short lessons with sounds and questions, from the names of the keys to 7th chords, cadences and changing key. Many answers are played on the piano.
+- **Touch and evenness** (MIDI): even fingers and scales, getting louder or softer, loud and soft on cue, and making the top note sing, with a chart of every note.
+- **Sight-reading test**: five new pieces that get harder or easier as you go, and a reading level from 0 to 8 that you can follow over time. Only the first try counts, and only the sheet is shown.
+- **Metronome**: tap tempo, strong, normal and silent beats, eighths, triplets, sixteenths and swing, a drum kit, gradual speed-up, silent bars that test your inner beat, and saved settings.
+- **Free play and jam**: shows the chord and key as you play. Press **Keep** after a good moment to save it as an idea, listen again, or turn it into sheet music. Or jam with the band over seven chord loops in any key.
 
 ### Reports and progress
 - **Report** after each run:
@@ -174,14 +181,14 @@ The top right of the app shows when the version you're running was published. If
 
 **Step 3: learning and playing**
 
-16. **Note-reading games**: timed games for naming notes, finding keys and reading key signatures.
-17. **Rhythm trainer**: tap rhythms on any key, and clap back rhythms you hear.
-18. **Theory lessons** (beginner to intermediate): intervals, scales, chords, keys, the circle of fifths, 7th chords and cadences.
+16. ✅ **Note-reading games**: timed games for naming notes, finding keys and reading key signatures.
+17. ✅ **Rhythm trainer**: tap rhythms on any key, and clap back rhythms you hear.
+18. ✅ **Theory lessons** (beginner to intermediate): intervals, scales, chords, keys, the circle of fifths, 7th chords and cadences.
 19. ✅ **Memorize mode**
-20. **Free play and jam**: shows the chord names and key as you play, and keeps your ideas.
+20. ✅ **Free play and jam**: shows the chord names and key as you play, and keeps your ideas.
 21. ✅ **Duet mode**: Pianist plays the other hand, or a real duet partner part, and follows your tempo.
-22. **Touch and evenness trainer**: loud and soft on cue, and even scales (MIDI).
-23. **Sight-reading test**: a graded test with a new piece each time, and a reading level.
+22. ✅ **Touch and evenness trainer**: loud and soft on cue, and even scales (MIDI).
+23. ✅ **Sight-reading test**: a graded test with a new piece each time, and a reading level.
 24. **Practice journal**: a daily diary, filled in automatically, plus your own notes, goals and mood.
 
 **Step 4: across devices**
@@ -202,7 +209,7 @@ The top right of the app shows when the version you're running was published. If
 30. **Play along with YouTube**: paste a link, slow it down, loop a section and practise next to it (YouTube's official player).
 31. **Pencil on the sheet music**: draw and write on the sheet, saved with each piece and printed with it.
 32. **Voice commands**: say "start", "slower", "again" or "next bar" (Chrome).
-33. **Metronome page**: tap tempo, gradual speed-up, rhythm patterns and sounds, for practising from paper books.
+33. ✅ **Metronome page**: tap tempo, gradual speed-up, rhythm patterns and sounds, for practising from paper books.
 
 *App*
 
@@ -270,3 +277,4 @@ All other features can be built without further input.
 | 23 Dec 2026 | Milestones and a weekly challenge, on the Library and Progress pages |
 | 23 Dec 2026 | Pedal training: four drills that show exactly when your foot moved |
 | 24 December 2026 | Sound recordings, chord names, chord charts, the backing band and the duet partner |
+| 24 December 2026 | Note-reading games, rhythm trainer, theory lessons, touch trainer, sight-reading test, metronome, and free play with a jam band |

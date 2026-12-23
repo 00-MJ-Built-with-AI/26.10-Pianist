@@ -110,6 +110,7 @@ export function Exam({ songs, onExit }: { songs: Song[]; onExit: () => void }) {
           <Player
             key={`${index}-${item.song.id}`}
             song={item.song}
+            test={item.part === 'sight' ? 'sight' : 'exam'}
             preset={{ mode: 'audition', hands: ['R', 'L'], rate: 1, loop: null, transpose: 0 }}
             nextAction={{ label: last ? 'Finish exam ›' : 'Next item ›', run: next }}
             onReport={(r: Report) => setScores((sc) => ({ ...sc, [index]: examMark(r, item.song) }))}

@@ -81,9 +81,11 @@ interface Props {
   onSaved?: () => void;
   /** Every finished run's report (the mock exam collects them). */
   onReport?: (r: Report) => void;
+  /** Part of a test: only the essentials on screen, no band; for sight-reading, only the sheet. */
+  test?: 'exam' | 'sight';
 }
 
-export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, onEdit, onExit, onSaved, onReport }: Props) {
+export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, onEdit, onExit, onSaved, onReport, test }: Props) {
   const settings = useSettings();
   const id = baseSong.id;
   // A guided start (today's plan, the mock exam) brings its own hands, tempo or loop: it neither uses nor changes what this piece remembers.
@@ -158,10 +160,10 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
   const chords = useMemo(() => chordsOf(song), [song]);
   const { on: bandOn, style: bandStyle, drums, bass, chords: bandChords } = settings.band;
   const band = useMemo(
-    () => (bandOn ? bandEvents({ spans: chords, measures: song.measures, timeSig: song.timeSig, style: bandStyle === 'auto' ? suggestStyle(song) : bandStyle, parts: { drums, bass, chords: bandChords } }) : []),
-    [bandOn, bandStyle, drums, bass, bandChords, chords, song],
+    () => (bandOn && !test ? bandEvents({ spans: chords, measures: song.measures, timeSig: song.timeSig, style: bandStyle === 'auto' ? suggestStyle(song) : bandStyle, parts: { drums, bass, chords: bandChords } }) : []),
+    [bandOn, bandStyle, drums, bass, bandChords, chords, song, test],
   );
-  const partner = useMemo(() => duetPart(song, chords, settings.duet), [song, chords, settings.duet]);
+  const partner = useMemo(() => duetPart(song, chords, test ? 'off' : settings.duet), [song, chords, settings.duet, test]);
   const extras = useRef({ band, partner });
   extras.current = { band, partner };
   useEffect(() => sessionRef.current?.status === 'running' ? sessionRef.current.setBand(band) : undefined, [band]);
@@ -190,12 +192,12 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
   // While performing an audition, the stage (and the sheet, from memory) can be hidden.
   const coachView = coach && running ? coach.steps[coach.index]?.view : undefined;
   const fromMemory = (mode === 'audition' && auditionView === 'memory') || coachView === 'memory';
-  const concealStage = (mode === 'audition' && running && auditionView !== 'full') || coachView === 'memory';
-  const concealScore = (mode === 'audition' && running && auditionView === 'memory') || coachView === 'memory';
+  const concealStage = (mode === 'audition' && running && (auditionView !== 'full' || test === 'sight')) || coachView === 'memory';
+  const concealScore = (mode === 'audition' && running && auditionView === 'memory' && test !== 'sight') || coachView === 'memory';
   const showScore = (scoreOn[mode] || (!!coach && coach.steps[coach.index]?.view === 'sheet')) && !!song.scoreXml;
   // Simple view: only the piece, Start, hands and tempo, until More is opened.
   const [more, setMore] = useState(false);
-  const full = !settings.simpleView || more;
+  const full = !test && (!settings.simpleView || more);
   // Memorize: bars fade as they are played cleanly (Learn and Practice).
   const [memoOn, setMemoOn] = useState<boolean>(() => loadPref(`memorizeOn.${id}`, false));
   useEffect(() => savePref(`memorizeOn.${id}`, memoOn), [memoOn, id]);
@@ -276,7 +278,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
   });
   ui.current = {
     userHands,
-    showFalling: (mode !== 'audition' || auditionView === 'full') && settings.showFalling && coachView !== 'sheet',
+    showFalling: (mode !== 'audition' || auditionView === 'full') && settings.showFalling && coachView !== 'sheet' && test !== 'sight',
     hideCues: mode === 'audition',
     rate,
     loopBeats,
@@ -883,6 +885,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
     const now = performance.now();
     const busy = running || countdown !== null;
     if (report && a !== 'restart') return false;
+    if (test && a !== 'startStop') return false;
     const chooseHands = (R: boolean, L: boolean, name: string) => {
       setHands({ R, L });
       setToast(name);
@@ -1139,7 +1142,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
         </nav>}
         {full && <InputBar />}
         {!full && <span className="spacer" />}
-        {!settings.simpleView && (
+        {!settings.simpleView && !test && (
           <button className="btn ghost" onClick={() => updateSettings({ simpleView: true })} title="Show only the piece, Start, hands and tempo">
             Simple view
           </button>
@@ -1199,6 +1202,11 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           )
         ))}
 
+        {test ? (
+          <span className="muted small">
+            {bothHands ? 'Both hands' : hands.R ? 'Right hand' : 'Left hand'} · {Math.round(song.bpm * rate)} bpm
+          </span>
+        ) : (
         <div className="group" title={mode === 'listen' ? 'Which hands you hear' : 'Which hands you play'}>
           <span className="label">{mode === 'listen' ? 'Hear' : 'You play'}</span>
           <button className={`seg ${hands.L && !hands.R ? 'on l' : ''}`} disabled={running} onClick={() => setHands({ L: true, R: false })}>
@@ -1211,6 +1219,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             Right
           </button>
         </div>
+        )}
         {full && !bothHands && (
           <div className="group" title="The other hand's part">
             <span className="label">Other hand</span>
@@ -1245,6 +1254,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           </div>
         )}
 
+        {!test && (
         <div className="group tempo" title="Tempo">
           <span className="label">Tempo</span>
           <input
@@ -1259,6 +1269,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             {Math.round(rate * 100)}% <span className="muted">· {Math.round(song.bpm * rate)} bpm</span>
           </span>
         </div>
+        )}
 
         {full && (<>
         <button className={`btn toggle ${metronome ? 'on' : ''}`} onClick={() => setMetronome(!metronome)} title="Metronome">
@@ -1398,7 +1409,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           </button>
         )}
         </>)}
-        {settings.simpleView && (
+        {settings.simpleView && !test && (
           <>
             {!more && <span className="spacer" />}
             {!more && (

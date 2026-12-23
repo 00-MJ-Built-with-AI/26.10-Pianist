@@ -24,6 +24,13 @@ export interface Tool {
 }
 
 export const TOOLS = {
+  games: { icon: '👁', name: 'Note-reading games', what: 'Name notes, find keys and read key signatures against the clock', group: 'Learn and train', Component: lazy(() => import('./NoteGames').then((m) => ({ default: m.NoteGames }))) },
+  rhythm: { icon: '👏', name: 'Rhythm trainer', what: 'Tap rhythms you see, or clap back rhythms you hear', group: 'Learn and train', Component: lazy(() => import('./RhythmTrainer').then((m) => ({ default: m.RhythmTrainer }))) },
+  theory: { icon: '🎓', name: 'Theory lessons', what: 'Scales, chords, keys and cadences, each with sounds and questions', group: 'Learn and train', Component: lazy(() => import('./TheoryLessons').then((m) => ({ default: m.TheoryLessons }))) },
+  touch: { icon: '🪶', name: 'Touch and evenness', what: 'Loud and soft on cue, even scales, a singing top note (MIDI)', group: 'Learn and train', Component: lazy(() => import('./TouchTrainer').then((m) => ({ default: m.TouchTrainer }))) },
+  sight: { icon: '📖', name: 'Sight-reading test', what: 'Five new pieces that adapt to you, and your reading level', group: 'Learn and train', Component: lazy(() => import('./SightTest').then((m) => ({ default: m.SightTest }))) },
+  metronome: { icon: '⏲', name: 'Metronome', what: 'Tap tempo, patterns, gradual speed-up and silent bars', group: 'Learn and train', Component: lazy(() => import('./MetronomePage').then((m) => ({ default: m.MetronomePage }))) },
+  free: { icon: '🎷', name: 'Free play and jam', what: 'See the chords and key you play, keep ideas, jam with a band', group: 'Make music', Component: lazy(() => import('./FreePlay').then((m) => ({ default: m.FreePlay }))) },
   chords: { icon: '🎼', name: 'Chord charts', what: 'Play from chord names or a lead sheet, on your own or with a band', group: 'Make music', Component: lazy(() => import('./ChordCharts').then((m) => ({ default: m.ChordCharts }))) },
 } satisfies Record<string, Tool>;
 
