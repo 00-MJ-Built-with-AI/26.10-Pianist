@@ -1,0 +1,261 @@
+/* The training and music tools, and the pieces they share. */
+
+.tool {
+  display: grid;
+  gap: 14px;
+}
+
+.tool > p {
+  margin: 0;
+}
+
+.tool .ex-card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.tool .ex-card .form {
+  margin: 0;
+}
+
+.tool textarea,
+.tool input:not([type]),
+.tool input[type='text'],
+.tool input[type='date'],
+.tool input[type='url'] {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg3);
+  color: var(--text);
+  font: inherit;
+}
+
+.tool .rec-controls {
+  margin: 0;
+  flex-wrap: wrap;
+}
+
+.tool-groups {
+  display: grid;
+  gap: 18px;
+}
+
+.tool-groups h2 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.tool-tile {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  align-items: center;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  cursor: pointer;
+}
+
+.tool-tile:hover {
+  border-color: var(--accent);
+}
+
+.tool-tile > span:first-child {
+  grid-row: span 2;
+  font-size: 24px;
+}
+
+.pick {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.pick .label {
+  color: var(--muted);
+  font-size: 12px;
+  margin-right: 4px;
+}
+
+.warn-text {
+  color: var(--amber);
+}
+
+.display-form hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 6px 0;
+}
+
+/* ---- chord names */
+
+.score-chord {
+  position: absolute;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chord-now {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.chord-now b {
+  font-size: 30px;
+}
+
+.chord-now span {
+  font-size: 17px;
+  color: var(--muted);
+}
+
+.chart-now {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 46px;
+}
+
+.chart-now > b {
+  font-size: 34px;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.chart-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  min-height: 52px;
+  padding: 14px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg3);
+}
+
+.chart-bar > .small {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+}
+
+.chart-bar.now {
+  border-color: var(--accent);
+}
+
+.chart-chord {
+  flex-basis: 0;
+  text-align: center;
+  font-weight: 650;
+  font-size: 17px;
+  border-radius: 6px;
+  padding: 3px 0;
+  overflow-wrap: anywhere;
+}
+
+.chart-chord.on {
+  background: var(--accent);
+  color: #1d1f24;
+}
+
+.chart-chord i {
+  font-style: normal;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.chart-chord:not(.on).good i {
+  color: var(--green);
+}
+
+.chart-chord:not(.on).ok i {
+  color: var(--amber);
+}
+
+.chart-chord:not(.on).missed i {
+  color: var(--red);
+}
+
+.chart-edit > * + * {
+  margin-top: 10px;
+}
+
+.chart-edit summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+/* ---- recordings */
+
+.take {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 0;
+}
+
+.take + .take {
+  border-top: 1px solid var(--line);
+}
+
+.take audio {
+  flex: 1;
+  min-width: 220px;
+  height: 38px;
+}
+
+.take-title {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+}
+
+.take-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 560px) {
+  .chart-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tool-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chord-now b {
+    font-size: 22px;
+  }
+}

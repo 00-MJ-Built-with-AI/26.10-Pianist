@@ -1,5 +1,7 @@
 import { perfToAudio } from '../audio/audio';
+import { stopBand } from '../audio/band';
 import { piano } from '../audio/piano';
+import type { BandEvent } from '../music/band';
 import { inputHub, type InputSource, type PlayedNote } from '../input/hub';
 import { micLag } from '../input/mic/mic';
 import { measureIndexAt, measureLength } from '../music/song';
@@ -17,7 +19,7 @@ import {
   type KeyKind,
   type SessionContext,
 } from './controllers';
-import { ClickScheduler, NoteScheduler, buildClicks } from './scheduler';
+import { BandScheduler, ClickScheduler, NoteScheduler, buildClicks } from './scheduler';
 import { NoteMark, type PassSummary, type RecordedEvent, type Report, type SessionOptions } from './types';
 import { DEFAULT_MODE_OPTIONS, TUNING_PRESETS, type ModeOptions, type Tuning } from '../store/settings';
 import type { Judging } from './types';
@@ -72,6 +74,7 @@ export class Session implements SessionContext {
   private controller: Controller;
   private appSched: NoteScheduler;
   private guideSched: NoteScheduler | null;
+  private bandSched: BandScheduler;
   private countInClicks = true;
   private clickSched: ClickScheduler;
   private unsubs: Array<() => void> = [];
@@ -119,7 +122,9 @@ export class Session implements SessionContext {
     this.countInClicks = timed && countIn > 0;
 
     this.controller = this.makeController();
-    this.appSched = new NoteScheduler(appNotes);
+    const partner = (opts.partner ?? []).filter((n) => n.start >= this.region.startBeat - 1e-6 && n.start < this.region.endBeat - 1e-6);
+    this.appSched = new NoteScheduler([...appNotes, ...partner.map((n) => ({ ...n, id: -1, measure: 0 }))].sort((a, b) => a.start - b.start));
+    this.bandSched = new BandScheduler(opts.band ?? []);
     this.clickSched = new ClickScheduler(buildClicks(song, this.region.startBeat, this.leadIn, opts.clicks), opts.clicks?.sound);
 
     this.guideSched = opts.guide && opts.mode !== 'listen' ? new NoteScheduler(this.userNotes, 'guide', true) : null;
@@ -189,6 +194,7 @@ export class Session implements SessionContext {
     this.demoDone = phrase;
     piano.stopAll('accomp');
     piano.stopAll('guide');
+    stopBand();
     const start = now + 500;
     const bps = this.targetBps;
     // The player's part, and the other hand too when Pianist plays it.
@@ -209,6 +215,7 @@ export class Session implements SessionContext {
     this.demo = null;
     this.controller.seek(from, now);
     this.appSched.reset(from);
+    this.bandSched.reset(from);
     this.guideSched?.reset(from);
     this.clickSched.reset(this.clock.beatAt(now));
     this.message = 'Your turn';
@@ -258,8 +265,10 @@ export class Session implements SessionContext {
     this.barDue = m;
     piano.stopAll('accomp');
     piano.stopAll('guide');
+    stopBand();
     this.controller.seek(beat, now);
     this.appSched.reset(beat);
+    this.bandSched.reset(beat);
     this.guideSched?.reset(beat);
     this.clickSched.reset(this.clock.beatAt(now));
     this.countInUntil = beat;
@@ -294,6 +303,7 @@ export class Session implements SessionContext {
     this.controller.start(now);
     const from = this.region.startBeat - this.leadIn;
     this.appSched.reset(this.region.startBeat);
+    this.bandSched.reset(this.region.startBeat);
     this.guideSched?.reset(this.region.startBeat);
     this.clickSched.reset(from);
     this.countInUntil = this.region.startBeat;
@@ -377,6 +387,7 @@ export class Session implements SessionContext {
     const clamp = this.controller.clampBeat();
     this.appSched.run(this.clock, now, clamp, this.region.endBeat);
     this.guideSched?.run(this.clock, now, clamp, this.region.endBeat);
+    this.bandSched.run(this.clock, now, clamp, this.region.endBeat);
     const countIn = this.timed && this.countInClicks ? this.countInUntil : -Infinity;
     this.clickSched.run(this.clock, now, clamp, this.metronome, countIn);
     if (this.controller.isComplete(now)) {
@@ -430,6 +441,13 @@ export class Session implements SessionContext {
     this.rate = rate;
     this.targetBps = (this.song.bpm * rate) / 60;
     this.clock.setBps(this.targetBps, performance.now());
+  }
+
+  /** Changes the backing band while playing (no events: it stops). */
+  setBand(events: BandEvent[]): void {
+    stopBand();
+    this.bandSched = new BandScheduler(events);
+    this.bandSched.reset(Math.max(this.region.startBeat, this.playhead(performance.now())));
   }
 
   setMetronome(on: boolean): void {
@@ -514,6 +532,7 @@ export class Session implements SessionContext {
     this.releaseExpectation();
     this.clock.pause(now);
     piano.stopAll('accomp');
+    stopBand();
     const useLast = !completed && this.lastPass && this.controller.stepResults().every((s) => !s.played.length);
     const steps = useLast ? this.lastPass!.steps : this.controller.stepResults();
     const extras = useLast ? this.lastPass!.extras : this.controller.extras();
@@ -573,6 +592,7 @@ export class Session implements SessionContext {
     this.unsubs.forEach((u) => u());
     this.unsubs = [];
     piano.stopAll('accomp');
+    stopBand();
     this.listeners.clear();
     this.mistakeListeners.clear();
   }

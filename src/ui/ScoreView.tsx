@@ -1,5 +1,6 @@
 import { OpenSheetMusicDisplay } from 'opensheetmusicdisplay';
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { chordSymbol, type ChordSpan } from '../music/chords';
 import { suggestFingering } from '../music/fingering';
 import { songToMusicXml } from '../music/musicxml';
 import { noteLabel, pitchName } from '../music/pitch';
@@ -27,6 +28,8 @@ interface Props {
   showPlayhead: boolean;
   /** Show finger numbers: suggested ones for generated scores, the file's own for imported MusicXML. */
   fingering?: boolean;
+  /** Chord names above the staff. */
+  chords?: ChordSpan[] | null;
   /** Memorizing: how visible each bar is (0–1). */
   barVisibility?: number[] | null;
 }
@@ -64,7 +67,7 @@ function heatColor(score: number): string {
  * pages that scroll down as the music moves to the next system.
  */
 export const ScoreView = forwardRef<ScoreHandle, Props>(function ScoreView(
-  { song, heat, loop, onMeasureClick, showPlayhead, fingering = false, barVisibility = null },
+  { song, heat, loop, onMeasureClick, showPlayhead, fingering = false, chords = null, barVisibility = null },
   ref,
 ) {
   const settings = useSettings();
@@ -73,6 +76,8 @@ export const ScoreView = forwardRef<ScoreHandle, Props>(function ScoreView(
   const ink = INK[settings.theme] ?? INK.dark;
 
   // Imported MusicXML keeps its engraving (and its own fingering); generated scores get suggestions.
+  // Scores that print their own chord names don't get them twice.
+  const ownChords = song.source === 'musicxml' && !!song.chords?.length;
   const xml = useMemo(
     () => (fingering && song.source !== 'musicxml' ? songToMusicXml(song, { fingering: suggestFingering(song) }) : song.scoreXml),
     [song, fingering],
@@ -332,6 +337,21 @@ export const ScoreView = forwardRef<ScoreHandle, Props>(function ScoreView(
               {noteLabel(h.pitch, settings.nameStyle === 'octave' ? 'letter' : settings.nameStyle, song.keyFifths < 0)}
             </span>
           ))}
+        {ready &&
+          !ownChords &&
+          chords?.map((c, i) => {
+            const m = measureIndexAt(song.measures, c.start);
+            const box = boxes[m];
+            if (!box?.w) return null;
+            const p = locate(c.start);
+            // Above the highest note of the bar.
+            const top = Math.min(box.y + 18, ...song.notes.filter((n) => n.measure === m && n.hand === 'R').map((n) => notePos.current.get(noteKey(n.start, n.pitch))?.y ?? Infinity));
+            return (
+              <span key={`c${i}`} className="score-chord" style={{ left: p.x - 6, top: Math.max(0, top - 14 - 16 * zoom), fontSize: Math.round(15 * zoom + 2) }}>
+                {chordSymbol(c, song.keyFifths < 0)}
+              </span>
+            );
+          })}
         {ready &&
           barVisibility?.map((v, i) =>
             v >= 1 || !boxes[i]?.w ? null : (

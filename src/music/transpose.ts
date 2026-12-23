@@ -1,3 +1,4 @@
+import { transposeChord } from './chords';
 import { songToMusicXml } from './musicxml';
 import { spellByMotion } from './spelling';
 import type { Song } from './types';
@@ -38,11 +39,12 @@ export function transposeSong(song: Song, semitones: number): Song {
   const out: Song = {
     ...song,
     keyFifths,
+    ...(song.chords && { chords: song.chords.map((c) => transposeChord(c, semitones)) }),
     notes: spellByMotion(
       song.notes.map((n) => ({ ...n, spell: undefined, pitch: Math.max(21, Math.min(108, n.pitch + semitones)) })),
       keyFifths,
     ),
   };
-  out.scoreXml = songToMusicXml(out);
+  out.scoreXml = songToMusicXml(out, song.source === 'musicxml' && out.chords ? { chords: out.chords } : {});
   return out;
 }

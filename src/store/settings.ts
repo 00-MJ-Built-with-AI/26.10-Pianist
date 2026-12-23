@@ -157,6 +157,17 @@ export interface Settings {
   /** Offer last week's report at the start of a new week. */
   weeklyReport: boolean;
   weeklyChallenge: boolean;
+  /** Chord names above the music. */
+  chordSymbols: boolean;
+  /** The backing band. */
+  band: { on: boolean; style: import('../music/band').BandStyle | 'auto'; drums: boolean; bass: boolean; chords: boolean };
+  bandVolume: number;
+  /** A duet partner's part, played by Pianist. */
+  duet: import('../music/band').DuetPart;
+  /** Record the sound of every run. */
+  recordAudio: 'off' | import('../audio/capture').CaptureSource;
+  /** Space for recordings; the oldest are removed beyond it. */
+  audioLimitMB: number;
 }
 
 const DEFAULTS: Settings = {
@@ -218,6 +229,12 @@ const DEFAULTS: Settings = {
   reminder: { on: false, time: '18:00' },
   weeklyReport: true,
   weeklyChallenge: true,
+  chordSymbols: false,
+  band: { on: false, style: 'auto', drums: true, bass: true, chords: true },
+  bandVolume: 0.6,
+  duet: 'off',
+  recordAudio: 'off',
+  audioLimitMB: 300,
 };
 
 /** The timing and pass rules in effect. */
@@ -256,6 +273,7 @@ function load(): Settings {
       reportSections: { ...DEFAULTS.reportSections, ...saved.reportSections },
       planItems: { ...DEFAULTS.planItems, ...saved.planItems },
       reminder: { ...DEFAULTS.reminder, ...saved.reminder },
+      band: { ...DEFAULTS.band, ...saved.band },
       controls: { ...saved.controls },
       shortcuts: { ...saved.shortcuts },
       modes: {

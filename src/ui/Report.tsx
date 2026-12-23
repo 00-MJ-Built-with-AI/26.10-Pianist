@@ -4,6 +4,7 @@ import { MODE_LABELS, type Report } from '../engine/types';
 import type { Song } from '../music/types';
 import { printPage } from './print';
 import { replayRecording } from './replay';
+import { TakeForReport } from './Takes';
 import type { HighScore } from '../store/highScores';
 import { useSettings, type Settings } from '../store/settings';
 import { activeProfile, DEFAULT_PROFILE } from '../store/profiles';
@@ -454,6 +455,7 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
             <PassChips report={report} />
           </section>
         )}
+        <TakeForReport id={report.id} />
 
         <footer className="report-actions">
           {report.recording.some((e) => e.type === 'on') && (

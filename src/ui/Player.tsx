@@ -22,6 +22,12 @@ import { keyNames, transposeRange, transposeSong } from '../music/transpose';
 import { Stage, type StageDisplay } from './stage';
 import { DisplayMenu } from './DisplayMenu';
 import { ModeOptionsMenu } from './ModeOptions';
+import { BandMenu } from './BandMenu';
+import { RecordMenu } from './Takes';
+import { bandEvents, duetPart, suggestStyle } from '../music/band';
+import { chordAt, chordsOf, chordSymbol } from '../music/chords';
+import { releaseCaptureMic, startCapture, type Capture } from '../audio/capture';
+import { saveTake } from '../store/takes';
 import { MemorizeStrip } from './MemorizeStrip';
 import { rememberByHeart } from '../store/achievements';
 import { KNOWN, LIGHTS_FROM, loadLevels, nextLevel, saveLevels, visibilityOf } from '../store/memorize';
@@ -147,6 +153,32 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
   const sessionRef = useRef<Session | null>(null);
   // On-screen keys: one pitch per finger / pointer, so chords work on touch screens.
   const pointerPitch = useRef(new Map<number, number>());
+
+  // Harmony: chord names, the band and the duet partner all follow the same chords.
+  const chords = useMemo(() => chordsOf(song), [song]);
+  const { on: bandOn, style: bandStyle, drums, bass, chords: bandChords } = settings.band;
+  const band = useMemo(
+    () => (bandOn ? bandEvents({ spans: chords, measures: song.measures, timeSig: song.timeSig, style: bandStyle === 'auto' ? suggestStyle(song) : bandStyle, parts: { drums, bass, chords: bandChords } }) : []),
+    [bandOn, bandStyle, drums, bass, bandChords, chords, song],
+  );
+  const partner = useMemo(() => duetPart(song, chords, settings.duet), [song, chords, settings.duet]);
+  const extras = useRef({ band, partner });
+  extras.current = { band, partner };
+  useEffect(() => sessionRef.current?.status === 'running' ? sessionRef.current.setBand(band) : undefined, [band]);
+  const chordNowRef = useRef<HTMLDivElement>(null);
+  // The sound recording of the run in progress.
+  const captureRef = useRef<Capture | null>(null);
+  useEffect(
+    () => () => {
+      captureRef.current?.cancel();
+      captureRef.current = null;
+      releaseCaptureMic();
+    },
+    [],
+  );
+  useEffect(() => {
+    if (settings.recordAudio === 'off' || settings.recordAudio === 'app') releaseCaptureMic();
+  }, [settings.recordAudio]);
 
   const queueIndex = queue ? queue.songs.findIndex((s) => s.id === song.id) : -1;
   const prevSong = queue && queueIndex > 0 ? queue.songs[queueIndex - 1] : null;
@@ -318,7 +350,26 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
       setRunning(false);
       setRate(Math.round(s.rate * 100) / 100);
       const r = s.report;
-      if (!r) return;
+      const capture = captureRef.current;
+      captureRef.current = null;
+      if (!r) {
+        capture?.cancel();
+        return;
+      }
+      if (capture) {
+        const durationSec = (performance.now() - capture.startedAt) / 1000;
+        // A moment more, so the last notes ring out.
+        window.setTimeout(() => {
+          void capture.stop().then(async (blob) => {
+            if (!blob || durationSec < 2) return;
+            try {
+              await saveTake({ id: r.id, songId: r.songId, title: r.songTitle, date: r.date, durationSec: durationSec + 1, blob });
+            } catch {
+              setToast('There was no room to save the sound recording');
+            }
+          });
+        }, 1000);
+      }
       setReport(r);
       setHeat(r.measures);
       setGame(null);
@@ -368,6 +419,16 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
         piano.load().then(() => setPianoState('ready'));
       }
       sessionRef.current?.dispose();
+      captureRef.current?.cancel();
+      captureRef.current = null;
+      const source = getSettings().recordAudio;
+      if (source !== 'off' && opts.mode !== 'listen') {
+        try {
+          captureRef.current = await startCapture(source);
+        } catch {
+          setToast(source === 'app' ? 'This browser can’t record sound' : 'Not recording: Pianist isn’t allowed to use the microphone');
+        }
+      }
       setReport(null);
       setHeat(null);
       // Strictness, count-in, metronome and guide settings apply to every run.
@@ -392,6 +453,8 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           learn: st.modes.learn,
           practice: { cleanPasses: st.modes.practice.cleanPasses, slowDown: st.modes.practice.slowDown },
           roll: st.modes.roll,
+          band: extras.current.band,
+          partner: extras.current.partner,
           ...opts,
         },
         performance.now(),
@@ -690,6 +753,17 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
         });
       }
       scoreRef.current?.setBeat(beat);
+      if (chordNowRef.current) {
+        const c = chordAt(chords, Math.max(chords[0]?.start ?? 0, beat));
+        const next = c ? chords[chords.indexOf(c) + 1] : undefined;
+        const flats = song.keyFifths < 0;
+        const text = c ? `${chordSymbol(c, flats)}|${next ? chordSymbol(next, flats) : ''}` : '';
+        if (chordNowRef.current.dataset.t !== text) {
+          chordNowRef.current.dataset.t = text;
+          const [a, b] = text.split('|');
+          chordNowRef.current.innerHTML = a ? `<b>${a}</b>${b ? `<span>${b}</span>` : ''}` : '';
+        }
+      }
       if (s && s.status === 'running' && s.flashes.length) {
         const latest = s.flashes[s.flashes.length - 1];
         if (latest.time > lastFlash) {
@@ -735,7 +809,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
       sessionRef.current?.dispose();
       sessionRef.current = null;
     };
-  }, [song, settings.fullKeyboard]);
+  }, [song, settings.fullKeyboard, chords]);
 
   const beginRef = useRef<() => void>(() => {});
   // A coach step waiting for its rhythm variation to be on screen.
@@ -1050,7 +1124,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             🎯 {target?.reachedAt ? 'Target ✓' : 'Target'}
           </button>
         )}
-        {full && <ExportMenu song={song} disabled={running} />}
+        {full && <ExportMenu song={song} disabled={running} chords={settings.chordSymbols} />}
         {full && <nav className="mode-tabs" aria-label="Practice mode">
           {MODES.map((m) => (
             <button
@@ -1311,6 +1385,8 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             ) : null
           }
         />
+        <BandMenu suggested={suggestStyle(song)} disabled={running && settings.duet !== 'off'} />
+        <RecordMenu disabled={running} />
         <DisplayMenu />
         {song.scoreXml && (
           <button
@@ -1378,6 +1454,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           onMeasureClick={onMeasureClick}
           showPlayhead={mode !== 'audition' || !running}
           fingering={settings.fingering}
+          chords={settings.chordSymbols ? chords : null}
           barVisibility={barVisibility}
         />
       )}
@@ -1402,6 +1479,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             {countdown}
           </div>
         )}
+        {settings.chordSymbols && !concealStage && <div className="chord-now" ref={chordNowRef} aria-hidden />}
         <div className="hud">
           {running && hud && <HudView mode={mode} hud={hud} best={mode === 'roll' ? (highScores(song.id)[0]?.points ?? 0) : 0} />}
           {!running && !report && (

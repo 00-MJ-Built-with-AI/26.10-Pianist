@@ -5,7 +5,7 @@ let tone: BiquadFilterNode | null = null; // colours the piano sound
 let wet: GainNode | null = null; // reverb level
 const buses = new Map<Bus, GainNode>();
 
-export type Bus = 'echo' | 'accomp' | 'metronome' | 'guide';
+export type Bus = 'echo' | 'accomp' | 'metronome' | 'guide' | 'band';
 export type PianoSound = 'grand' | 'bright' | 'mellow' | 'electric';
 
 /** A generated room: stereo noise decaying over about two seconds. */
@@ -49,8 +49,8 @@ export function bus(name: Bus): GainNode {
   if (!g) {
     audioCtx();
     g = ctx!.createGain();
-    // The metronome stays dry and uncoloured.
-    g.connect(name === 'metronome' ? out! : tone!);
+    // The metronome stays dry and uncoloured; the band shares the room but not the piano's colour.
+    g.connect(name === 'metronome' ? out! : name === 'band' ? master! : tone!);
     buses.set(name, g);
   }
   return g;
@@ -58,6 +58,12 @@ export function bus(name: Bus): GainNode {
 
 export function setBusVolume(name: Bus, volume: number): void {
   bus(name).gain.value = volume;
+}
+
+/** Everything Pianist plays, just before the speakers. */
+export function outputNode(): AudioNode {
+  audioCtx();
+  return out!;
 }
 
 /** Piano colour and room reverb (0–0.6). */

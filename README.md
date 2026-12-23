@@ -101,6 +101,9 @@ metronome with count-in, A–B bar loops (click bars in the score) with automati
 * **Targets** (`src/store/targets.ts`): a score, accuracy and/or tempo per piece, reached together in one complete run in
   Practice, Audition or Piano Roll. The tempo is the one really played. Shown in reports and on the Progress page.
 * **Pedal training** (`src/engine/pedal.ts`, `src/ui/PedalTraining.tsx`): judges each sustain-pedal change against the keys (MIDI only).
+* **Band, duet partner and chords** (`src/music/chords.ts`, `band.ts`, `src/audio/band.ts`): the harmony of any piece is found bar by bar; the band's drums, bass and electric piano are synthesised in the browser and follow the session clock.
+* **Chord charts** (`src/ui/ChordCharts.tsx`): play from chord symbols in any voicing. The tools on the Exercises page are listed in `src/ui/tools.ts`.
+* **Sound recordings** (`src/audio/capture.ts`, `src/store/takes.ts`): kept in their own local database, never synced; the oldest unkept ones make room for new ones.
 * **Weekly report** (`src/store/week.ts`, `src/ui/WeekReport.tsx`): Monday to Sunday, worked out from the saved history; printable, and
   offered once at the start of a new week.
 * **Milestones and weekly challenge** (`src/store/milestones.ts`, `challenge.ts`, `achievements.ts`): counted from the history after

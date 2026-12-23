@@ -1,14 +1,14 @@
 # Pianist: status and roadmap
 
 **Live app:** https://pianist-six.vercel.app · **Code:** https://github.com/00-MJ-Built-with-AI/26.10-Pianist
-**Last updated:** 23 December 2026
+**Last updated:** 24 December 2026
 
 At a glance:
 
 | | |
 | --- | --- |
 | ✅ Built and live | 100+ features (below) |
-| ⏳ Agreed and still to build | 28 features, in the order agreed |
+| ⏳ Agreed and still to build | 24 features, in the order agreed |
 | 🙋 Needs you | 7 things only you can do (2 more already done), and 4 decisions to make before those features are built |
 
 The top right of the app shows when the version you're running was published. If a newer one is online, it turns into an **Update available** button.
@@ -55,6 +55,9 @@ The top right of the app shows when the version you're running was published. If
 - **Simple view**: only the piece, Start, hands and tempo. Everything else is behind **More**, and one click brings the full view back.
 - **Keyboard shortcuts** for 22 actions, such as start, tempo, hands, loop, metronome and modes. Choose your own keys in Settings → Keyboard, and press **?** on the practice screen to see them.
 - Hands-free control: spare piano keys or pedals act as Start/Stop, Restart, Next bar, Previous bar and Skip.
+- **Play along** (🥁): a backing band with drums, bass and chords in six styles (pop, rock, ballad, waltz, jazz swing, bossa nova). It follows the piece's own chords, your tempo and your loops.
+- **Duet partner**: Pianist adds a second player's part, low notes, high chords or both. It stays out of the keys you need, follows your pace in Practice and waits with you in Learn. (Pianist can also play your other hand, as before.)
+- **Record sound** (⏺): records your real piano through the microphone, Pianist's own sound, or both, while you play. Listen from the report or the Progress page, or save it as a file. The oldest recordings are removed when space runs low, except those you mark 📌 Keep. They stay on this device.
 
 ### Options for each mode (⚙ button)
 - **Learn**:
@@ -94,6 +97,7 @@ The top right of the app shows when the version you're running was published. If
   - all 88 keys, or just the range of the piece.
 - A **Show** row of one-tap switches for the piano, falling notes, key lights and every kind of label.
 - Themes (dark, light, high contrast) and hand colours, including a colour-blind setting.
+- **Chord names** above the sheet music, and the current and next chord next to the falling notes (Display menu). Pianist works them out from the notes, or uses the ones in an imported score. They print with the sheet too.
 
 ### Songs and library
 - 11 built-in public-domain or original pieces, including the original "Lantern River Lullaby".
@@ -116,6 +120,7 @@ The top right of the app shows when the version you're running was published. If
   - Save them, and let them take turns as the daily warm-up.
 - **Pedal training** (MIDI, with a pedal): four drills for clean sustain-pedal changes, from one hand at your own pace to quick changes with the metronome, plus pedalling with the beat. Every chord is judged (blurred, gap, lifted late, let go too soon), a diagram shows your keys and foot next to how it should look, and you get a tip at the end. Any major key, four chord progressions. *Tested with simulated playing only; the limits may need tuning on your piano.*
 - **Mock exam**: scales, pieces and sight-reading combined into one mark, graded Pass, Merit or Distinction, with a history.
+- **Chord charts**: play from chord names, waiting for you or with the band. Any position counts. Write your own charts, use the ready-made ones, or open any piece as a lead sheet while Pianist plays the tune. A chart can become a piece in your library.
 
 ### Reports and progress
 - **Report** after each run:
@@ -161,9 +166,9 @@ The top right of the app shows when the version you're running was published. If
 8. ✅ **Weekly progress report**, in the app only
 9. ✅ **Achievements and challenges**: grown-up milestones, and a weekly challenge you can swap
 10. ✅ **Pedal training**
-11. **Audio recording** 🙋: record your real piano sound, alongside the note replay.
-12. **Chord symbols and lead sheets**: chord names above the music, and playing from chord symbols.
-13. **Backing tracks** 🙋: drums, bass and band styles to play along with.
+11. ✅ **Audio recording**: record your real piano sound, alongside the note replay.
+12. ✅ **Chord symbols and lead sheets**: chord names above the music, and playing from chord symbols.
+13. ✅ **Backing tracks**: drums, bass and band styles to play along with.
 14. **Teacher and student lessons** 🙋: lessons, assignments and feedback between a teacher and a student.
 15. ✅ **Public-domain catalog**
 
@@ -174,7 +179,7 @@ The top right of the app shows when the version you're running was published. If
 18. **Theory lessons** (beginner to intermediate): intervals, scales, chords, keys, the circle of fifths, 7th chords and cadences.
 19. ✅ **Memorize mode**
 20. **Free play and jam**: shows the chord names and key as you play, and keeps your ideas.
-21. **Duet mode**: Pianist plays the other hand, or a real duet partner part, and follows your tempo.
+21. ✅ **Duet mode**: Pianist plays the other hand, or a real duet partner part, and follows your tempo.
 22. **Touch and evenness trainer**: loud and soft on cue, and even scales (MIDI).
 23. **Sight-reading test**: a graded test with a new piece each time, and a reading level.
 24. **Practice journal**: a daily diary, filled in automatically, plus your own notes, goals and mood.
@@ -264,3 +269,4 @@ All other features can be built without further input.
 | 23 Dec 2026 | Weekly report on the Progress page, printable, with a notice at the start of each week |
 | 23 Dec 2026 | Milestones and a weekly challenge, on the Library and Progress pages |
 | 23 Dec 2026 | Pedal training: four drills that show exactly when your foot moved |
+| 24 December 2026 | Sound recordings, chord names, chord charts, the backing band and the duet partner |

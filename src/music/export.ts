@@ -1,4 +1,5 @@
 import { Midi } from '@tonejs/midi';
+import { chordsOf } from './chords';
 import { songToMusicXml } from './musicxml';
 import type { Song } from './types';
 
@@ -62,7 +63,7 @@ const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
  * Opens the sheet music as printable A4 pages (the browser's print dialog can save it as a PDF).
  * Must be called from a click so the new window isn't blocked.
  */
-export function printScore(song: Song): void {
+export function printScore(song: Song, opts: { chords?: boolean } = {}): void {
   const w = window.open('', '_blank');
   if (!w) throw new Error('Your browser blocked the print window. Allow pop-ups for this site and try again.');
   w.document.write(`<!doctype html><title>${escapeHtml(song.title)}</title><p style="font-family:sans-serif">Preparing the score…</p>`);
@@ -83,7 +84,8 @@ export function printScore(song: Song): void {
         drawPartNames: false,
         autoBeam: true,
       });
-      await osmd.load(song.scoreXml ?? songToMusicXml(song));
+      // An imported score keeps its own engraving; the others are written out again with their chord symbols.
+      await osmd.load(opts.chords && song.source !== 'musicxml' ? songToMusicXml(song, { chords: chordsOf(song) }) : (song.scoreXml ?? songToMusicXml(song)));
       osmd.render();
       const pages = [...host.querySelectorAll('svg')].map((s) => s.outerHTML).join('');
       w.document.open();

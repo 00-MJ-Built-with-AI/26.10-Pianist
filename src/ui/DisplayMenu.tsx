@@ -44,6 +44,10 @@ export function DisplayOptionsForm() {
         <span>Suggested fingering on the sheet music</span>
       </label>
       <label className="opt check">
+        <input type="checkbox" checked={s.chordSymbols} onChange={(e) => set({ chordSymbols: e.target.checked })} />
+        <span>Chord names above the music</span>
+      </label>
+      <label className="opt check">
         <input type="checkbox" checked={s.fullKeyboard} onChange={(e) => set({ fullKeyboard: e.target.checked })} />
         <span>All 88 keys (otherwise fit to the piece)</span>
       </label>

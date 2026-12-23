@@ -1,9 +1,17 @@
 import { Midi } from '@tonejs/midi';
+import type { Chord, Quality } from './chords';
 import { songToMusicXml } from './musicxml';
 import { finalizeSong } from './song';
 import { spellByMotion } from './spelling';
 import { tidyDurations } from './tidy';
 import type { Hand, Measure, Note, Song } from './types';
+
+/** The notation library's chord kinds as Pianist names them. */
+const KINDS: Record<string, Quality> = {
+  major: '', minor: 'm', augmented: 'aug', diminished: 'dim', dominant: '7', majorseventh: 'maj7', minorseventh: 'm7', diminishedseventh: 'dim7',
+  augmentedseventh: '7', halfdiminished: 'm7b5', majorsixth: '6', minorsixth: 'm6', dominantninth: '9', majorninth: 'maj7', minorninth: 'm7',
+  dominant11th: '7', major11th: 'maj7', minor11th: 'm7', dominant13th: '7', major13th: 'maj7', minor13th: 'm7', suspendedsecond: 'sus2', suspendedfourth: 'sus4',
+};
 
 const KEY_FIFTHS: Record<string, number> = {
   Cb: -7, Gb: -6, Db: -5, Ab: -4, Eb: -3, Bb: -2, F: -1, C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, 'F#': 6, 'C#': 7,
@@ -101,7 +109,7 @@ export function importMidi(data: ArrayBuffer, fallbackTitle: string): Song {
 /* ---------------------------------------------------------------- MusicXML (parsed by OpenSheetMusicDisplay) */
 
 export async function importMusicXml(content: string, fallbackTitle: string): Promise<Song> {
-  const { OpenSheetMusicDisplay } = await import('opensheetmusicdisplay');
+  const { OpenSheetMusicDisplay, ChordSymbolEnum } = await import('opensheetmusicdisplay');
   const host = document.createElement('div');
   host.style.cssText = 'position:absolute;left:-10000px;top:0;width:800px';
   document.body.appendChild(host);
@@ -128,12 +136,19 @@ export async function importMusicXml(content: string, fallbackTitle: string): Pr
     for (const inst of sheet.Instruments) for (const st of inst.Staves) staffOrder.push(st.idInMusicSheet);
 
     const notes: RawNote[] = [];
+    const symbols: Array<Chord & { start: number }> = [];
     for (const m of sms) {
       for (const container of m.VerticalSourceStaffEntryContainers) {
         for (const se of container.StaffEntries) {
           if (!se) continue;
           const order = staffOrder.indexOf(se.ParentStaff.idInMusicSheet);
           const start = se.AbsoluteTimestamp.RealValue * 4;
+          for (const c of se.ChordContainers ?? []) {
+            const quality = KINDS[ChordSymbolEnum[c.ChordKind]];
+            if (!c.RootPitch || quality === undefined) continue;
+            const pc = (p: { getHalfTone(): number }) => ((p.getHalfTone() % 12) + 12) % 12;
+            symbols.push({ root: pc(c.RootPitch), quality, start, ...(c.BassPitch && { bass: pc(c.BassPitch) }) });
+          }
           for (const ve of se.VoiceEntries) {
             for (const note of ve.Notes) {
               if (note.isRest() || note.IsGraceNote || note.IsCueNote || !note.Pitch) continue;
@@ -175,6 +190,10 @@ export async function importMusicXml(content: string, fallbackTitle: string): Pr
       scoreXml: content,
       createdAt: Date.now(),
     });
+    if (symbols.length) {
+      symbols.sort((a, b) => a.start - b.start);
+      song.chords = symbols.map((c, i) => ({ ...c, end: symbols[i + 1]?.start ?? song.totalBeats })).filter((c) => c.end > c.start);
+    }
     return song;
   } finally {
     host.remove();

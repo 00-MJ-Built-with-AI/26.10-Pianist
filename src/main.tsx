@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
+import './tools.css';
 import { NewsToast } from './ui/Achievements';
 import { updateOnOpen } from './updates';
 

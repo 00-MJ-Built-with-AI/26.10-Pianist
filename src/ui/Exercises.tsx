@@ -16,6 +16,7 @@ import type { PlayerPreset } from './Player';
 import { loadPref, savePref } from '../store/settings';
 import { RHYTHM_LABEL, type ExerciseRhythm } from '../music/rhythm';
 import { MyExercises } from './MyExercises';
+import { TOOLS, type Tool, type ToolId } from './tools';
 
 export interface ExerciseLaunch {
   song: Song;
@@ -67,11 +68,13 @@ export function Exercises({
   onEar,
   onExam,
   onPedal,
+  onTool,
 }: {
   onStart: (launch: ExerciseLaunch) => void;
   onEar: (kind: EarKind | 'custom') => void;
   onExam?: () => void;
   onPedal: () => void;
+  onTool: (id: ToolId) => void;
 }) {
   const [p, setP] = useState<Prefs>(() => ({ ...DEFAULTS, ...loadPref<Partial<Prefs>>('exercises', {}) }));
   const set = (patch: Partial<Prefs>) => {
@@ -102,6 +105,24 @@ export function Exercises({
 
   return (
     <div className="exercises">
+      <div className="tool-groups">
+        {[...new Set(Object.values(TOOLS).map((t) => t.group))].map((g) => (
+          <section key={g}>
+            <h2>{g}</h2>
+            <div className="tool-grid">
+              {(Object.entries(TOOLS) as Array<[ToolId, Tool]>)
+                .filter(([, t]) => t.group === g)
+                .map(([id, t]) => (
+                  <button key={id} className="tool-tile" onClick={() => onTool(id)}>
+                    <span aria-hidden>{t.icon}</span>
+                    <b>{t.name}</b>
+                    <span className="muted small">{t.what}</span>
+                  </button>
+                ))}
+            </div>
+          </section>
+        ))}
+      </div>
       {onExam && (
         <section className="ex-card">
           <h2>Mock exam</h2>

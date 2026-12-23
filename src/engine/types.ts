@@ -36,6 +36,10 @@ export interface SessionOptions {
   learn?: import('../store/settings').ModeOptions['learn'];
   practice?: { cleanPasses: number; slowDown: boolean };
   roll?: { lives: number; perfectOnly: boolean; multiplier: boolean };
+  /** A backing band, playing along wherever the music has got to. */
+  band?: import('../music/band').BandEvent[];
+  /** A duet partner's notes, played by Pianist. */
+  partner?: Array<Omit<import('../music/types').Note, 'id' | 'measure'>>;
 }
 
 export type Judging = 'both' | 'rhythm' | 'notes';

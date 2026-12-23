@@ -1,6 +1,8 @@
 import { perfToAudio } from '../audio/audio';
 import { metronomeClick, piano, type ClickLevel } from '../audio/piano';
 import type { Bus } from '../audio/audio';
+import { playBandEvent } from '../audio/band';
+import type { BandEvent } from '../music/band';
 import type { ClickSound, MetronomeFade } from './types';
 import type { Note, Song } from '../music/types';
 import { clickUnit } from '../music/song';
@@ -38,6 +40,29 @@ export class NoteScheduler {
         duration: (n.dur / clock.bps) * 0.98,
         bus: this.bus,
       });
+    }
+  }
+}
+
+/** Plays the backing band. */
+export class BandScheduler {
+  private idx = 0;
+  constructor(private events: BandEvent[]) {}
+
+  reset(beat: number): void {
+    this.idx = this.events.findIndex((e) => e.start >= beat - 1e-6);
+    if (this.idx < 0) this.idx = this.events.length;
+  }
+
+  run(clock: Clock, now: number, limitBeat: number, endBeat: number): void {
+    if (!clock.running) return;
+    const horizon = Math.min(clock.beatAt(now + LOOKAHEAD_MS), limitBeat - 1e-6);
+    while (this.idx < this.events.length && this.events[this.idx].start < horizon) {
+      const e = this.events[this.idx++];
+      if (e.start >= endBeat - 1e-6) continue;
+      const t = clock.timeAt(e.start);
+      if (t < now - TOO_LATE_MS) continue;
+      playBandEvent(e, perfToAudio(t), clock.bps);
     }
   }
 }

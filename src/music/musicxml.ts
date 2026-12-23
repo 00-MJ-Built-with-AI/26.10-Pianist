@@ -1,3 +1,4 @@
+import type { Chord, ChordSpan, Quality } from './chords';
 import { spell } from './pitch';
 import type { Hand, Song } from './types';
 
@@ -179,6 +180,21 @@ function esc(s: string): string {
 export interface XmlOptions {
   /** Finger numbers (1–5) by note id, printed above the right hand and below the left. */
   fingering?: Map<number, number>;
+  /** Chord symbols, printed above the right hand. */
+  chords?: ChordSpan[];
+}
+
+const KIND: Record<Quality, string> = {
+  '': 'major', m: 'minor', '7': 'dominant', maj7: 'major-seventh', m7: 'minor-seventh', dim: 'diminished', dim7: 'diminished-seventh',
+  m7b5: 'half-diminished', aug: 'augmented', sus4: 'suspended-fourth', sus2: 'suspended-second', '6': 'major-sixth', m6: 'minor-sixth', '9': 'dominant-ninth',
+};
+
+function harmonyXml(c: Chord, flats: boolean): string {
+  const part = (tag: string, pc: number) => {
+    const sp = spell(60 + pc, 0, flats ? 'flat' : 'sharp');
+    return `<${tag}><${tag}-step>${sp.step}</${tag}-step>${sp.alter ? `<${tag}-alter>${sp.alter}</${tag}-alter>` : ''}</${tag}>`;
+  };
+  return `<harmony>${part('root', c.root)}<kind>${KIND[c.quality]}</kind>${c.bass !== undefined ? part('bass', c.bass) : ''}</harmony>`;
 }
 
 export function songToMusicXml(song: Song, opts: XmlOptions = {}): string {
@@ -267,7 +283,9 @@ export function songToMusicXml(song: Song, opts: XmlOptions = {}): string {
       if (si === 1) out.push(`<backup><duration>${bar.end - bar.start}</duration></backup>`);
       const pieces = piecesByStaff[si][bi];
       const marks = dynamicsByStaff[si].filter((d) => d.unit >= bar.start && d.unit < bar.end);
+      const chords = si === 0 ? (opts.chords ?? []).map((c) => ({ c, unit: Math.round(c.start * DIVISIONS) })).filter((c) => c.unit >= bar.start && c.unit < bar.end) : [];
       const emitMarks = (upTo: number) => {
+        while (chords.length && chords[0].unit <= upTo) out.push(harmonyXml(chords.shift()!.c, song.keyFifths < 0));
         while (marks.length && marks[0].unit <= upTo) {
           const d = marks.shift()!;
           out.push(

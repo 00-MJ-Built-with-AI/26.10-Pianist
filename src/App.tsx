@@ -42,6 +42,7 @@ import type { EarKind } from './music/ear';
 import { Progress } from './ui/Progress';
 import { WeekNotice } from './ui/WeekReport';
 import { SettingsPage } from './ui/SettingsPage';
+import { TOOLS, type Tool, type ToolId } from './ui/tools';
 
 // The practice screens carry the notation engine; load them when first opened.
 const Player = lazy(() => import('./ui/Player').then((m) => ({ default: m.Player })));
@@ -61,9 +62,10 @@ type Tab = 'library' | 'catalog' | 'exercises' | 'progress' | 'settings';
 type View =
   | { name: Tab | 'record' | 'checkup' | 'exam' | 'pedal'; weeksAgo?: number }
   | { name: 'transcribe'; file: File | null; collectionId: string | null }
-  | { name: 'play'; song: Song; queue?: Queue; preset?: PlayerPreset; next?: () => Song; returnTo?: Tab }
+  | { name: 'play'; song: Song; queue?: Queue; preset?: PlayerPreset; next?: () => Song; returnTo?: Tab; back?: View }
   | { name: 'edit'; song: Song; back: View }
-  | { name: 'ear'; kind: EarKind | 'custom' };
+  | { name: 'ear'; kind: EarKind | 'custom' }
+  | { name: 'tool'; id: ToolId; file?: unknown; returnTo?: Tab };
 
 export function App() {
   const [view, setView] = useState<View>({ name: 'library' });
@@ -166,6 +168,7 @@ export function App() {
     setBusVolume('metronome', settings.metronomeVolume);
     setBusVolume('echo', settings.echoVolume);
     setBusVolume('guide', settings.guideVolume);
+    setBusVolume('band', settings.bandVolume);
     setSound(settings.pianoSound, settings.reverb);
     inputHub.setControls(settings.handsFree ? settings.controls : {});
     piano.electric = settings.pianoSound === 'electric';
@@ -264,7 +267,7 @@ export function App() {
           nextAction={next ? { label: '↻ New piece', run: () => setView({ ...view, song: next() }) } : undefined}
           onNavigate={(song) => setView({ name: 'play', song, queue })}
           onEdit={() => setView({ name: 'edit', song: view.song, back: view })}
-          onExit={() => setView({ name: view.returnTo ?? 'library' })}
+          onExit={() => setView(view.back ?? { name: view.returnTo ?? 'library' })}
           onSaved={refresh}
         />
       </Suspense>
@@ -371,6 +374,7 @@ export function App() {
               onEar={(kind) => setView({ name: 'ear', kind })}
               onExam={() => setView({ name: 'exam' })}
               onPedal={() => setView({ name: 'pedal' })}
+              onTool={(id) => setView({ name: 'tool', id })}
             />
           </Suspense>
         )}
@@ -379,6 +383,29 @@ export function App() {
             <EarTraining initialKind={view.kind} onExit={() => setView({ name: 'exercises' })} />
           </Suspense>
         )}
+        {view.name === 'tool' &&
+          (() => {
+            const { Component } = TOOLS[view.id] as Tool;
+            return (
+              <Suspense fallback={loading}>
+                <Component
+                  key={view.id}
+                  songs={[...mine, ...builtin]}
+                  file={view.file}
+                  onExit={() => {
+                    setView({ name: view.returnTo ?? 'exercises' });
+                    void refresh();
+                  }}
+                  onPlay={(song, preset) => setView({ name: 'play', song, preset, back: view })}
+                  onSave={async (song) => {
+                    await saveSong(song);
+                    await refresh();
+                  }}
+                  onOpenTool={(id) => setView({ name: 'tool', id, returnTo: view.returnTo })}
+                />
+              </Suspense>
+            );
+          })()}
         {view.name === 'pedal' && (
           <Suspense fallback={loading}>
             <PedalTraining onExit={() => setView({ name: 'exercises' })} />

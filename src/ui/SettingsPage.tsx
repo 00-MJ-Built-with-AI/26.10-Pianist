@@ -85,6 +85,7 @@ const SECTIONS: Array<[string, string]> = [
   ['modes', 'Modes'],
   ['metronome', 'Metronome'],
   ['sound', 'Sound'],
+  ['band', 'Band & recording'],
   ['look', 'Look'],
   ['sheet', 'Sheet music'],
   ['shortcuts', 'Keyboard'],
@@ -386,6 +387,23 @@ export function SettingsPage({ onCheckup }: { onCheckup?: () => void }) {
         <button className="btn" onClick={() => void testSound()}>
           ♪ Test sound
         </button>
+      </Section>
+
+      <Section id="band" title="Band & recording">
+        <Slider label="Band volume" hint="Drums, bass and chords. Switch the band on with 🥁 Play along in a piece." value={s.bandVolume} min={0} max={1} step={0.05} unit="%" onChange={(v) => set({ bandVolume: v })} />
+        <Choice
+          label="Record the sound of every run"
+          hint="My piano uses the microphone. Recordings stay on this device; play them from the report or the Progress page."
+          value={s.recordAudio}
+          options={[
+            ['off', 'Off'],
+            ['mic', 'My piano'],
+            ['app', 'Pianist'],
+            ['both', 'Both'],
+          ]}
+          onChange={(v) => set({ recordAudio: v })}
+        />
+        <Slider label="Space for recordings" hint="About 1 MB a minute. The oldest are removed beyond this, except those marked Keep." value={s.audioLimitMB} min={50} max={2000} step={50} unit=" MB" onChange={(v) => set({ audioLimitMB: v })} />
       </Section>
 
       <Section id="look" title="Look">

@@ -48,6 +48,8 @@ export interface Song {
   credit?: { text: string; url: string };
   /** MusicXML rendered on the staff. Generated for built-in, MIDI and recorded songs. */
   scoreXml?: string;
+  /** Chord symbols that came with the piece (a chord chart, or an imported score that has them). */
+  chords?: import('./chords').ChordSpan[];
   createdAt?: number;
 }
 

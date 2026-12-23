@@ -8,6 +8,8 @@ import type { PlayerPreset } from './Player';
 import { ChallengeCard, Milestones } from './Achievements';
 import { ReportView } from './Report';
 import { GoalBars, TargetDialog } from './Targets';
+import { deleteTake, getTake } from '../store/takes';
+import { TakeList } from './Takes';
 import { WeekSection } from './WeekReport';
 
 const WEEKS = 15;
@@ -124,6 +126,8 @@ export function Progress({ songs, weeksAgo = 0, challenge, onOpenSong }: { songs
         {targets.length > 0 && <div className="muted small">The bars show your closest run so far.</div>}
       </section>
 
+      <TakeList />
+
       <section>
         <h2>Session history</h2>
         {sessions === null ? (
@@ -165,6 +169,8 @@ export function Progress({ songs, weeksAgo = 0, challenge, onOpenSong }: { songs
                       onClick={async (e) => {
                         e.stopPropagation();
                         await deleteSession(r.id);
+                        const take = await getTake(r.id).catch(() => undefined);
+                        if (take && !take.keep) await deleteTake(r.id);
                         load();
                       }}
                     >
