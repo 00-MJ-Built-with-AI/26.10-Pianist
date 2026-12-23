@@ -8,7 +8,7 @@ At a glance:
 | | |
 | --- | --- |
 | ✅ Built and live | 100+ features (below) |
-| ⏳ Agreed and still to build | 29 features, in the order agreed |
+| ⏳ Agreed and still to build | 28 features, in the order agreed |
 | 🙋 Needs you | 7 things only you can do (2 more already done), and 4 decisions to make before those features are built |
 
 The top right of the app shows when the version you're running was published. If a newer one is online, it turns into an **Update available** button.
@@ -114,6 +114,7 @@ The top right of the app shows when the version you're running was published. If
   - chord drills (types, inversions, block or broken);
   - scales in rhythms (dotted, swing, triplets, accents).
   - Save them, and let them take turns as the daily warm-up.
+- **Pedal training** (MIDI, with a pedal): four drills for clean sustain-pedal changes, from one hand at your own pace to quick changes with the metronome, plus pedalling with the beat. Every chord is judged (blurred, gap, lifted late, let go too soon), a diagram shows your keys and foot next to how it should look, and you get a tip at the end. Any major key, four chord progressions. *Tested with simulated playing only; the limits may need tuning on your piano.*
 - **Mock exam**: scales, pieces and sight-reading combined into one mark, graded Pass, Merit or Distinction, with a history.
 
 ### Reports and progress
@@ -149,7 +150,7 @@ The top right of the app shows when the version you're running was published. If
 
 🙋 marks features that need a decision from you first (see the next section).
 
-**Step 2: the 15 features chosen earlier** (1–4 done 13 Oct 2026, 5–9 and 15 done 23 Dec 2026)
+**Step 2: the 15 features chosen earlier** (1–4 done 13 Oct 2026, 5–10 and 15 done 23 Dec 2026)
 1. ✅ **Your own coach routines**
 2. ✅ **Custom ear training**
 3. ✅ **Custom exercises**
@@ -159,7 +160,7 @@ The top right of the app shows when the version you're running was published. If
 7. ✅ **Report targets and PDF**
 8. ✅ **Weekly progress report**, in the app only
 9. ✅ **Achievements and challenges**: grown-up milestones, and a weekly challenge you can swap
-10. **Pedal training**: exercises for clean sustain-pedal changes (MIDI).
+10. ✅ **Pedal training**
 11. **Audio recording** 🙋: record your real piano sound, alongside the note replay.
 12. **Chord symbols and lead sheets**: chord names above the music, and playing from chord symbols.
 13. **Backing tracks** 🙋: drums, bass and band styles to play along with.
@@ -262,3 +263,4 @@ All other features can be built without further input.
 | 23 Dec 2026 | Targets for score, accuracy and tempo, and printing reports or saving them as PDF |
 | 23 Dec 2026 | Weekly report on the Progress page, printable, with a notice at the start of each week |
 | 23 Dec 2026 | Milestones and a weekly challenge, on the Library and Progress pages |
+| 23 Dec 2026 | Pedal training: four drills that show exactly when your foot moved |

@@ -100,6 +100,7 @@ metronome with count-in, A–B bar loops (click bars in the score) with automati
   and the piano sound after first use); touch-friendly, multi-touch on-screen keyboard for tablets.
 * **Targets** (`src/store/targets.ts`): a score, accuracy and/or tempo per piece, reached together in one complete run in
   Practice, Audition or Piano Roll. The tempo is the one really played. Shown in reports and on the Progress page.
+* **Pedal training** (`src/engine/pedal.ts`, `src/ui/PedalTraining.tsx`): judges each sustain-pedal change against the keys (MIDI only).
 * **Weekly report** (`src/store/week.ts`, `src/ui/WeekReport.tsx`): Monday to Sunday, worked out from the saved history; printable, and
   offered once at the start of a new week.
 * **Milestones and weekly challenge** (`src/store/milestones.ts`, `challenge.ts`, `achievements.ts`): counted from the history after

@@ -50,6 +50,7 @@ const Transcriber = lazy(() => import('./ui/Transcriber').then((m) => ({ default
 const Exercises = lazy(() => import('./ui/Exercises').then((m) => ({ default: m.Exercises })));
 const Editor = lazy(() => import('./ui/Editor').then((m) => ({ default: m.Editor })));
 const EarTraining = lazy(() => import('./ui/EarTraining').then((m) => ({ default: m.EarTraining })));
+const PedalTraining = lazy(() => import('./ui/PedalTraining').then((m) => ({ default: m.PedalTraining })));
 const Checkup = lazy(() => import('./ui/Checkup').then((m) => ({ default: m.Checkup })));
 const Catalog = lazy(() => import('./ui/Catalog').then((m) => ({ default: m.Catalog })));
 const Exam = lazy(() => import('./ui/Exam').then((m) => ({ default: m.Exam })));
@@ -58,7 +59,7 @@ const loading = <div className="loading muted">Loading…</div>;
 type Tab = 'library' | 'catalog' | 'exercises' | 'progress' | 'settings';
 
 type View =
-  | { name: Tab | 'record' | 'checkup' | 'exam'; weeksAgo?: number }
+  | { name: Tab | 'record' | 'checkup' | 'exam' | 'pedal'; weeksAgo?: number }
   | { name: 'transcribe'; file: File | null; collectionId: string | null }
   | { name: 'play'; song: Song; queue?: Queue; preset?: PlayerPreset; next?: () => Song; returnTo?: Tab }
   | { name: 'edit'; song: Song; back: View }
@@ -369,12 +370,18 @@ export function App() {
               onStart={(l) => setView({ name: 'play', song: l.song, preset: l.preset, next: l.next, returnTo: 'exercises' })}
               onEar={(kind) => setView({ name: 'ear', kind })}
               onExam={() => setView({ name: 'exam' })}
+              onPedal={() => setView({ name: 'pedal' })}
             />
           </Suspense>
         )}
         {view.name === 'ear' && (
           <Suspense fallback={loading}>
             <EarTraining initialKind={view.kind} onExit={() => setView({ name: 'exercises' })} />
+          </Suspense>
+        )}
+        {view.name === 'pedal' && (
+          <Suspense fallback={loading}>
+            <PedalTraining onExit={() => setView({ name: 'exercises' })} />
           </Suspense>
         )}
         {view.name === 'progress' && <Progress songs={[...builtin, ...mine]} weeksAgo={view.weeksAgo} challenge={challengeProps} onOpenSong={(song, preset) => setView({ name: 'play', song, preset, returnTo: 'progress' })} />}

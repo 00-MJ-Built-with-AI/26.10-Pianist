@@ -66,10 +66,12 @@ export function Exercises({
   onStart,
   onEar,
   onExam,
+  onPedal,
 }: {
   onStart: (launch: ExerciseLaunch) => void;
   onEar: (kind: EarKind | 'custom') => void;
   onExam?: () => void;
+  onPedal: () => void;
 }) {
   const [p, setP] = useState<Prefs>(() => ({ ...DEFAULTS, ...loadPref<Partial<Prefs>>('exercises', {}) }));
   const set = (patch: Partial<Prefs>) => {
@@ -136,6 +138,14 @@ export function Exercises({
             <span className="muted small">Choose the intervals, chords, notes or key; answer by playing or by name.</span>
           </button>
         </div>
+      </section>
+
+      <section className="ex-card">
+        <h2>Pedal training</h2>
+        <p className="muted small">Change the sustain pedal cleanly, with no blur and no gaps. Four drills show exactly when your foot moved. Needs MIDI and a pedal.</p>
+        <button className="btn primary" onClick={onPedal}>
+          ▶ Open
+        </button>
       </section>
 
       <section className="ex-card">

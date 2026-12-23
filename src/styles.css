@@ -1813,6 +1813,148 @@ section {
   border-radius: 10px;
 }
 
+/* ---------- pedal training */
+
+.pedal-how {
+  margin: 0;
+  max-width: 70ch;
+  line-height: 1.5;
+}
+
+.pedal-chords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pedal-chord {
+  display: grid;
+  justify-items: center;
+  min-width: 58px;
+  padding: 8px 10px 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--bg3);
+  border: 2px solid transparent;
+  border-radius: 10px;
+}
+
+.pedal-chord:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.pedal-chord > span {
+  min-height: 20px;
+  font-size: 14px;
+}
+
+.pedal-chord.now {
+  border-color: var(--accent);
+}
+
+.pedal-chord.picked {
+  border-color: var(--muted);
+}
+
+.pedal-chord.good > span {
+  color: var(--green);
+}
+
+.pedal-chord.ok > span {
+  color: var(--amber);
+}
+
+.pedal-chord.bad > span {
+  color: var(--red);
+}
+
+.pedal-now {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pedal-lamp {
+  flex: none;
+  width: 104px;
+  padding: 7px 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+
+.pedal-lamp.down {
+  color: #10131a;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.pedal-lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.pedal-line {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.pedal-line figcaption {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.pedal-row {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.pedal-track {
+  position: relative;
+  height: 16px;
+  background: var(--bg3);
+  border-radius: 4px;
+}
+
+.pedal-track i {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 3px;
+}
+
+.pedal-track .old {
+  background: var(--muted);
+  opacity: 0.5;
+}
+
+.pedal-track .new {
+  background: var(--accent);
+}
+
+.pedal-track .foot {
+  background: var(--blue);
+}
+
+.pedal-track u {
+  position: absolute;
+  top: -24px;
+  bottom: 0;
+  border-left: 1px dashed var(--text);
+}
+
 /* ---------- transcriber */
 
 .transcriber.dragging {
