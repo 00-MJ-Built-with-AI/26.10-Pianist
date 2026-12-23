@@ -37,6 +37,7 @@ import { Library, type Queue } from './ui/Library';
 import type { PlayerPreset } from './ui/Player';
 import type { EarKind } from './music/ear';
 import { Progress } from './ui/Progress';
+import { WeekNotice } from './ui/WeekReport';
 import { SettingsPage } from './ui/SettingsPage';
 
 // The practice screens carry the notation engine; load them when first opened.
@@ -54,7 +55,7 @@ const loading = <div className="loading muted">Loading…</div>;
 type Tab = 'library' | 'catalog' | 'exercises' | 'progress' | 'settings';
 
 type View =
-  | { name: Tab | 'record' | 'checkup' | 'exam' }
+  | { name: Tab | 'record' | 'checkup' | 'exam'; weeksAgo?: number }
   | { name: 'transcribe'; file: File | null; collectionId: string | null }
   | { name: 'play'; song: Song; queue?: Queue; preset?: PlayerPreset; next?: () => Song; returnTo?: Tab }
   | { name: 'edit'; song: Song; back: View }
@@ -296,6 +297,7 @@ export function App() {
           </button>
         </div>
       )}
+      {view.name === 'library' && <WeekNotice days={days} onOpen={() => setView({ name: 'progress', weeksAgo: 1 })} />}
       <main className="main">
         {view.name === 'library' && (
           <Library
@@ -356,7 +358,7 @@ export function App() {
             <EarTraining initialKind={view.kind} onExit={() => setView({ name: 'exercises' })} />
           </Suspense>
         )}
-        {view.name === 'progress' && <Progress songs={[...builtin, ...mine]} onOpenSong={(song) => setView({ name: 'play', song, returnTo: 'progress' })} />}
+        {view.name === 'progress' && <Progress songs={[...builtin, ...mine]} weeksAgo={view.weeksAgo} onOpenSong={(song, preset) => setView({ name: 'play', song, preset, returnTo: 'progress' })} />}
         {view.name === 'settings' && <SettingsPage onCheckup={() => setView({ name: 'checkup' })} />}
         {view.name === 'exam' && (
           <Suspense fallback={loading}>

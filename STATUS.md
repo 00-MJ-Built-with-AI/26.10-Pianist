@@ -8,8 +8,8 @@ At a glance:
 | | |
 | --- | --- |
 | ✅ Built and live | 100+ features (below) |
-| ⏳ Agreed and still to build | 31 features, in the order agreed |
-| 🙋 Needs you | 7 things only you can do (2 more already done), and 6 decisions to make before those features are built |
+| ⏳ Agreed and still to build | 30 features, in the order agreed |
+| 🙋 Needs you | 7 things only you can do (2 more already done), and 4 decisions to make before those features are built |
 
 The top right of the app shows when the version you're running was published. If a newer one is online, it turns into an **Update available** button.
 
@@ -125,6 +125,7 @@ The top right of the app shows when the version you're running was published. If
   - a replay of your performance.
 - **Targets**: press 🎯 on a piece to set a score, accuracy or tempo to reach in one complete run. Each report shows how close you came, and Progress lists all your targets.
 - **Print / PDF**: any report, new or from the history, on paper or as a PDF file.
+- **Weekly report** on the Progress page: minutes per day against your goal, new bests, pieces played, and the bars to work on next, with a button that opens them. Go back through earlier weeks, and print any of them. At the start of a new week, Pianist offers last week's report (you can turn that off).
 - You choose how the score is weighted and which sections the report shows.
 - **Progress**:
   - stars per mode;
@@ -146,7 +147,7 @@ The top right of the app shows when the version you're running was published. If
 
 🙋 marks features that need a decision from you first (see the next section).
 
-**Step 2: the 15 features chosen earlier** (1–4 done 13 Oct 2026, 5–7 and 15 done 23 Dec 2026)
+**Step 2: the 15 features chosen earlier** (1–4 done 13 Oct 2026, 5–8 and 15 done 23 Dec 2026)
 1. ✅ **Your own coach routines**
 2. ✅ **Custom ear training**
 3. ✅ **Custom exercises**
@@ -154,8 +155,8 @@ The top right of the app shows when the version you're running was published. If
 5. ✅ **Remember settings per song**
 6. ✅ **Custom keyboard shortcuts**
 7. ✅ **Report targets and PDF**
-8. **Weekly progress report** 🙋: a summary of the week.
-9. **Achievements and challenges** 🙋: badges and weekly challenges.
+8. ✅ **Weekly progress report**, in the app only
+9. **Achievements and challenges**: grown-up milestones, and a weekly challenge picked by Pianist that you can swap.
 10. **Pedal training**: exercises for clean sustain-pedal changes (MIDI).
 11. **Audio recording** 🙋: record your real piano sound, alongside the note replay.
 12. **Chord symbols and lead sheets**: chord names above the music, and playing from chord symbols.
@@ -232,8 +233,6 @@ The top right of the app shows when the version you're running was published. If
 | --- | --- |
 | Teacher and student lessons | Who is the teacher (you, a real teacher, a family member)? How should lessons travel: as files you send (free, no server), through Google Drive after sync, or with accounts on a server (costs money)? |
 | Backing tracks | Which styles (pop, ballad, waltz, jazz, Latin, rock)? Drums and bass only, or a fuller band? |
-| Weekly progress report | Shown in the app only, or also by email? Email needs an email service and an account. |
-| Achievements and challenges | Playful (kid-friendly badges) or grown-up (milestones and stats)? Weekly challenges picked by Pianist, or chosen by you? |
 | Audio recording | Keep recordings in the browser (there's a storage limit), or save each one as a file? |
 | Play with a friend online | Which service (free tier first)? Only people you invite with a code, or open matchmaking? Duets only, or challenges too? |
 
@@ -259,3 +258,4 @@ All other features can be built without further input.
 | 23 Dec 2026 | Every piece reopens the way you left it, with a Reset setup button. Fixed: today's plan and the mock exam used to overwrite a piece's saved tempo, hands and key |
 | 23 Dec 2026 | Custom keyboard shortcuts, with new keys for tempo, hands, loop, metronome and sheet music. Shortcuts now also work right after moving a slider |
 | 23 Dec 2026 | Targets for score, accuracy and tempo, and printing reports or saving them as PDF |
+| 23 Dec 2026 | Weekly report on the Progress page, printable, with a notice at the start of each week |

@@ -3365,6 +3365,152 @@ button,
   }
 }
 
+/* ---------- weekly report */
+
+.week {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 28px;
+}
+
+.week-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.progress .week-head h2 {
+  margin: 0;
+}
+
+.week section {
+  margin-top: 18px;
+}
+
+.week-chart {
+  max-width: 520px;
+}
+
+.week-bars,
+.week-names {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.week-bars {
+  position: relative;
+  height: 120px;
+  margin-top: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.week-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+}
+
+.week-bar b {
+  position: relative;
+  z-index: 1;
+  padding: 0 4px;
+  background: var(--bg2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.week-bar span {
+  width: 24px;
+  flex-shrink: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--green);
+}
+
+.week-bar:hover span {
+  filter: brightness(1.15);
+}
+
+.week-goal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--muted);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.week-goal > span {
+  position: absolute;
+  left: 100%;
+  top: -8px;
+  margin-left: 8px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.week-names {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.week-names .future {
+  opacity: 0.5;
+}
+
+.week-pieces {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.week-pieces li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 110px;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.week-piece-best {
+  text-align: right;
+}
+
+.week-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+@media (max-width: 640px) {
+  .week-goal > span {
+    left: auto;
+    right: 0;
+    top: -18px;
+  }
+
+  .week-pieces li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .week-pieces li .muted.small:nth-child(2) {
+    grid-row: 2;
+  }
+}
+
 /* ---------- the report on paper (or saved as PDF) */
 
 @media screen {

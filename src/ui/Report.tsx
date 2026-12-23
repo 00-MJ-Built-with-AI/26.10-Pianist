@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MODE_LABELS, type Report } from '../engine/types';
 import type { Song } from '../music/types';
+import { printPage } from './print';
 import { replayRecording } from './replay';
 import type { HighScore } from '../store/highScores';
 import { useSettings, type Settings } from '../store/settings';
@@ -329,12 +330,9 @@ function PrintSheet({ report, song, target, sections }: { report: Report; song: 
 
 /** Opens the print window; "Save as PDF" there makes a file named after the piece. */
 function printReport(report: Report): void {
-  const before = document.title;
   const d = new Date(report.date);
   const day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
-  document.title = `${report.songTitle.replace(/[\\/:*?"<>|]/g, ' ').trim()} - Pianist report ${day}`;
-  window.addEventListener('afterprint', () => (document.title = before), { once: true });
-  window.print();
+  printPage(`${report.songTitle.trim()} - Pianist report ${day}`);
 }
 
 export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onNext, nextTitle, onFix, onCompare, game }: Props) {

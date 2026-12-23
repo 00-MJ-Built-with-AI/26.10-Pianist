@@ -569,6 +569,7 @@ export function SettingsPage({ onCheckup }: { onCheckup?: () => void }) {
           </div>
         </div>
         <Slider label="Weak-bar items" value={s.maxFix} min={1} max={3} step={1} onChange={(v) => set({ maxFix: v })} />
+        <Toggle label="Weekly report" hint="At the start of a new week, offers a summary of the last one. It's always on the Progress page too." checked={s.weeklyReport} onChange={(v) => set({ weeklyReport: v })} />
         <div className="setting">
           <div>
             <b>Practice reminder</b>

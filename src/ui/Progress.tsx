@@ -3,18 +3,15 @@ import { MODE_LABELS, type Report } from '../engine/types';
 import type { Song } from '../music/types';
 import { dayKey, deleteSession, listDays, listSessions, streak, type Day } from '../store/db';
 import { closestRun, goalsOf, goalsText, listTargets, type Target } from '../store/targets';
+import { minutesText as minutes } from '../store/week';
+import type { PlayerPreset } from './Player';
 import { ReportView } from './Report';
 import { GoalBars, TargetDialog } from './Targets';
+import { WeekSection } from './WeekReport';
 
 const WEEKS = 15;
 
-function minutes(sec: number): string {
-  if (sec < 60) return `${Math.round(sec)} s`;
-  const m = Math.round(sec / 60);
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
-}
-
-export function Progress({ songs, onOpenSong }: { songs: Song[]; onOpenSong: (s: Song) => void }) {
+export function Progress({ songs, weeksAgo = 0, onOpenSong }: { songs: Song[]; weeksAgo?: number; onOpenSong: (s: Song, preset?: PlayerPreset) => void }) {
   const [sessions, setSessions] = useState<Report[] | null>(null);
   const [days, setDays] = useState<Day[]>([]);
   const [open, setOpen] = useState<Report | null>(null);
@@ -71,6 +68,8 @@ export function Progress({ songs, onOpenSong }: { songs: Song[]; onOpenSong: (s:
           <span>sessions</span>
         </div>
       </div>
+
+      {sessions && <WeekSection sessions={sessions} days={days} targets={targets} songs={songs} weeksAgo={weeksAgo} onOpenSong={onOpenSong} />}
 
       <section>
         <h2>Practice calendar</h2>

@@ -154,6 +154,8 @@ export interface Settings {
   planItems: { warmup: boolean; fix: boolean; review: boolean; new: boolean; sight: boolean };
   maxFix: number;
   reminder: { on: boolean; time: string }; // "18:30"
+  /** Offer last week's report at the start of a new week. */
+  weeklyReport: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -213,6 +215,7 @@ const DEFAULTS: Settings = {
   planItems: { warmup: true, fix: true, review: true, new: true, sight: true },
   maxFix: 2,
   reminder: { on: false, time: '18:00' },
+  weeklyReport: true,
 };
 
 /** The timing and pass rules in effect. */
