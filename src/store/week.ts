@@ -18,6 +18,7 @@ export interface WeekReport {
   bests: WeekBest[];
   targets: Target[]; // reached this week
   exams: WeekExam[];
+  challenge: string | null;
   next: { songId: string; title: string; from: number; to: number; bars: string; score: number; run: Report } | null;
 }
 
@@ -67,9 +68,11 @@ export interface WeekInput {
   targets: Target[];
   exams: WeekExam[];
   goalMin: number;
+  /** The weekly challenge, when it was finished. */
+  challenge?: string;
 }
 
-export function weekReport({ now, weeksAgo, sessions, days, targets, exams, goalMin }: WeekInput): WeekReport {
+export function weekReport({ now, weeksAgo, sessions, days, targets, exams, goalMin, challenge }: WeekInput): WeekReport {
   const from = mondayOf(now, -weeksAgo);
   const end = plusDays(from, 7);
   const inWeek = (t: number) => t >= from.getTime() && t < end.getTime();
@@ -143,6 +146,7 @@ export function weekReport({ now, weeksAgo, sessions, days, targets, exams, goal
     bests,
     targets: targets.filter((t) => t.reachedAt && inWeek(t.reachedAt)),
     exams: exams.filter((e) => inWeek(e.date)),
+    challenge: challenge ?? null,
     next,
   };
 }
@@ -169,6 +173,7 @@ export function weekNotes(w: WeekReport): string[] {
   if (best) out.push(`Biggest improvement: ${best.title} in ${MODE_LABELS[best.mode]}, from ${best.from} to ${best.to}.`);
   const fresh = w.pieces.filter((p) => p.isNew);
   if (fresh.length) out.push(`New: ${fresh.slice(0, 3).map((p) => p.title).join(', ')}${fresh.length > 3 ? ` and ${fresh.length - 3} more` : ''}.`);
+  if (w.challenge) out.push(`Weekly challenge done: ${w.challenge}.`);
   for (const t of w.targets) out.push(`Target reached: ${t.title}.`);
   for (const e of w.exams) out.push(`Mock exam: ${e.total} (${e.grade}).`);
   return out;

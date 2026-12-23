@@ -3365,6 +3365,119 @@ button,
   }
 }
 
+/* ---------- weekly challenge, milestones and news */
+
+.challenge {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 22px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 26px;
+}
+
+.challenge.done {
+  border-left-color: var(--green);
+}
+
+.challenge-text {
+  display: grid;
+  gap: 2px;
+}
+
+.challenge .challenge-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.challenge .target-goal-value {
+  text-align: left;
+}
+
+.challenge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.milestones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.milestone {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.milestone-head {
+  display: flex;
+  gap: 10px;
+}
+
+.milestone-head > div {
+  display: grid;
+}
+
+.milestone-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bg3);
+  color: var(--accent);
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.milestone.on .milestone-icon {
+  filter: none;
+  opacity: 1;
+}
+
+.milestone-value {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.news {
+  position: fixed;
+  z-index: 200;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 12px 14px;
+  background: var(--bg2);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 760px) {
+  .challenge {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- weekly report */
 
 .week {

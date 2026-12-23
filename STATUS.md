@@ -8,7 +8,7 @@ At a glance:
 | | |
 | --- | --- |
 | ✅ Built and live | 100+ features (below) |
-| ⏳ Agreed and still to build | 30 features, in the order agreed |
+| ⏳ Agreed and still to build | 29 features, in the order agreed |
 | 🙋 Needs you | 7 things only you can do (2 more already done), and 4 decisions to make before those features are built |
 
 The top right of the app shows when the version you're running was published. If a newer one is online, it turns into an **Update available** button.
@@ -126,6 +126,8 @@ The top right of the app shows when the version you're running was published. If
 - **Targets**: press 🎯 on a piece to set a score, accuracy or tempo to reach in one complete run. Each report shows how close you came, and Progress lists all your targets.
 - **Print / PDF**: any report, new or from the history, on paper or as a PDF file.
 - **Weekly report** on the Progress page: minutes per day against your goal, new bests, pieces played, and the bars to work on next, with a button that opens them. Go back through earlier weeks, and print any of them. At the start of a new week, Pianist offers last week's report (you can turn that off).
+- **Weekly challenge**: every Monday Pianist picks one goal from what you play, such as raising the score of your weakest piece or practising on one day more than usual. **Swap** gives you another. You can turn challenges off.
+- **Milestones**: 11 long-term tracks (practice time, longest streak, pieces mastered, hardest piece, performances, pieces by heart, right notes, scales, targets, mock exams, challenges). Pianist tells you when you reach a step, and you keep it.
 - You choose how the score is weighted and which sections the report shows.
 - **Progress**:
   - stars per mode;
@@ -147,7 +149,7 @@ The top right of the app shows when the version you're running was published. If
 
 🙋 marks features that need a decision from you first (see the next section).
 
-**Step 2: the 15 features chosen earlier** (1–4 done 13 Oct 2026, 5–8 and 15 done 23 Dec 2026)
+**Step 2: the 15 features chosen earlier** (1–4 done 13 Oct 2026, 5–9 and 15 done 23 Dec 2026)
 1. ✅ **Your own coach routines**
 2. ✅ **Custom ear training**
 3. ✅ **Custom exercises**
@@ -156,7 +158,7 @@ The top right of the app shows when the version you're running was published. If
 6. ✅ **Custom keyboard shortcuts**
 7. ✅ **Report targets and PDF**
 8. ✅ **Weekly progress report**, in the app only
-9. **Achievements and challenges**: grown-up milestones, and a weekly challenge picked by Pianist that you can swap.
+9. ✅ **Achievements and challenges**: grown-up milestones, and a weekly challenge you can swap
 10. **Pedal training**: exercises for clean sustain-pedal changes (MIDI).
 11. **Audio recording** 🙋: record your real piano sound, alongside the note replay.
 12. **Chord symbols and lead sheets**: chord names above the music, and playing from chord symbols.
@@ -259,3 +261,4 @@ All other features can be built without further input.
 | 23 Dec 2026 | Custom keyboard shortcuts, with new keys for tempo, hands, loop, metronome and sheet music. Shortcuts now also work right after moving a slider |
 | 23 Dec 2026 | Targets for score, accuracy and tempo, and printing reports or saving them as PDF |
 | 23 Dec 2026 | Weekly report on the Progress page, printable, with a notice at the start of each week |
+| 23 Dec 2026 | Milestones and a weekly challenge, on the Library and Progress pages |

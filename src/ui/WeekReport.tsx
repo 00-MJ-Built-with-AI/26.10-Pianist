@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import type { Report } from '../engine/types';
 import type { Song } from '../music/types';
 import { type Day } from '../store/db';
+import { getChallenge } from '../store/achievements';
+import { challengeText } from '../store/challenge';
 import { activeProfile, DEFAULT_PROFILE } from '../store/profiles';
 import { loadPref, savePref, useSettings } from '../store/settings';
 import type { Target } from '../store/targets';
@@ -11,6 +13,12 @@ import type { PlayerPreset } from './Player';
 import { printPage } from './print';
 
 const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/** The week's challenge, if it was finished. */
+function challengeDone(weeksAgo: number): string | undefined {
+  const c = getChallenge(new Date(), -weeksAgo);
+  return c?.doneAt ? challengeText(c.pick).title : undefined;
+}
 
 function range(w: WeekReport): string {
   const day = (d: Date, year = false) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
@@ -102,7 +110,7 @@ export function WeekSection({ sessions, days, targets, songs, weeksAgo, onOpenSo
   const [ago, setAgo] = useState(weeksAgo);
   const [printing, setPrinting] = useState(false);
   const week = useMemo(
-    () => weekReport({ now: new Date(), weeksAgo: ago, sessions, days, targets, exams: loadPref<WeekExam[]>('exams', []), goalMin }),
+    () => weekReport({ now: new Date(), weeksAgo: ago, sessions, days, targets, exams: loadPref<WeekExam[]>('exams', []), goalMin, challenge: challengeDone(ago) }),
     [ago, sessions, days, targets, goalMin],
   );
   const first = [...days.map((d) => d.date)].sort()[0];

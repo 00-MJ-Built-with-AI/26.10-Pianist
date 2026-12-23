@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { MODE_LABELS, type ModeKind } from '../engine/types';
 import type { Song } from '../music/types';
 import { hasSong, moveSong, toggleSong, type Collection } from '../store/collections';
@@ -7,6 +7,7 @@ import { isAudioFile } from '../music/audioFiles';
 import { loadPref, savePref } from '../store/settings';
 import type { PlanItem } from '../store/plan';
 import { TodayPlan } from './TodayPlan';
+import { ChallengeCard } from './Achievements';
 import { SongDetails } from './SongDetails';
 import { allTags, getSongMeta, setSongMeta, useSongMetaStore } from '../store/songMeta';
 
@@ -26,6 +27,7 @@ interface Props {
   todaySeconds: number;
   lastPlayed: Map<string, number>;
   onOpenPlan: (item: PlanItem) => void;
+  challenge: ComponentProps<typeof ChallengeCard> | null;
   onOpen: (song: Song, queue?: Queue) => void;
   onImport: (files: File[], collection: Collection | null) => Promise<{ imported: Song[]; errors: string[] }>;
   onRecord: () => void;
@@ -502,6 +504,7 @@ export function Library(props: Props) {
       ) : (
         <>
           <TodayPlan items={props.plan} todaySeconds={props.todaySeconds} onOpen={props.onOpenPlan} />
+          {props.challenge && <ChallengeCard {...props.challenge} />}
           <div className="lib-tools">
             <input
               className="search"

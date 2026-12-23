@@ -156,6 +156,7 @@ export interface Settings {
   reminder: { on: boolean; time: string }; // "18:30"
   /** Offer last week's report at the start of a new week. */
   weeklyReport: boolean;
+  weeklyChallenge: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -216,6 +217,7 @@ const DEFAULTS: Settings = {
   maxFix: 2,
   reminder: { on: false, time: '18:00' },
   weeklyReport: true,
+  weeklyChallenge: true,
 };
 
 /** The timing and pass rules in effect. */

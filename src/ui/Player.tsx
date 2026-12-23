@@ -23,6 +23,7 @@ import { Stage, type StageDisplay } from './stage';
 import { DisplayMenu } from './DisplayMenu';
 import { ModeOptionsMenu } from './ModeOptions';
 import { MemorizeStrip } from './MemorizeStrip';
+import { rememberByHeart } from '../store/achievements';
 import { KNOWN, LIGHTS_FROM, loadLevels, nextLevel, saveLevels, visibilityOf } from '../store/memorize';
 import { measureIndexAt } from '../music/song';
 import { ViewStrip } from './ViewStrip';
@@ -193,6 +194,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
     setLevels(next);
     if (next[measure] === KNOWN && next.every((l, i) => !playableBars[i] || l === KNOWN)) {
       setToast('You know the whole piece by heart! 🎉');
+      if (song.notes.every((n) => userHands.includes(n.hand))) rememberByHeart(id);
       celebrate();
       sfx('levelup');
     }

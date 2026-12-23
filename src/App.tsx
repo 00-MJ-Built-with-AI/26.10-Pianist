@@ -25,6 +25,9 @@ import {
 import type { Report } from './engine/types';
 import { buildExercise, scaleExercise, sightReading, type SavedExercise } from './music/exercises';
 import { buildPlan, type PlanItem } from './store/plan';
+import { announce, checkAchievements, getChallenge, swapChallenge } from './store/achievements';
+import { challengeProgress, type ChallengePick } from './store/challenge';
+import type { ChallengeState } from './ui/Achievements';
 import { useReminder } from './ui/reminder';
 import { useSettings, loadPref } from './store/settings';
 import { InputBar } from './ui/InputBar';
@@ -68,21 +71,26 @@ export function App() {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [sessions, setSessions] = useState<Report[]>([]);
   const [days, setDays] = useState<Day[]>([]);
+  const [challenge, setChallenge] = useState<ChallengeState | null>(null);
   const settings = useSettings();
   const builtin = useMemo(() => builtinSongs(), []);
 
   const load = useCallback(async () => {
     try {
-      const [songs, b, cols, hist, d] = await Promise.all([listSongs(), listBests(), listCollections(), listSessions(300), listDays()]);
+      const [songs, b, cols, hist, d] = await Promise.all([listSongs(), listBests(), listCollections(), listSessions(Infinity), listDays()]);
       setMine(songs);
       setBests(b);
       setCollections(cols);
-      setSessions(hist);
+      setSessions(hist.slice(0, 300));
       setDays(d);
+      const history = { sessions: hist, days: d, bests: b, songs: [...builtin, ...songs] };
+      announce(checkAchievements(history));
+      const c = getChallenge();
+      setChallenge(c && { challenge: c, value: challengeProgress(c.pick, { ...history, now: new Date() }) });
     } catch (err) {
       console.warn('Storage unavailable', err);
     }
-  }, []);
+  }, [builtin]);
 
   /** After any change: read everything again, and sync it when that is switched on. */
   const refresh = useCallback(async () => {
@@ -226,6 +234,16 @@ export function App() {
     }
   };
 
+  const openChallenge = (p: ChallengePick) => {
+    const song = p.kind === 'raise' && [...builtin, ...mine].find((s) => s.id === p.songId);
+    setView(song ? { name: 'play', song, preset: { mode: 'practice', loop: null } } : { name: p.kind === 'raise' ? 'library' : 'exercises' });
+  };
+  const onSwapChallenge = () => {
+    swapChallenge({ sessions, days, bests, songs: [...builtin, ...mine] });
+    void refresh();
+  };
+  const challengeProps = settings.weeklyChallenge && challenge ? { state: challenge, onAct: openChallenge, onSwap: onSwapChallenge } : null;
+
   const onCreateCollection = async (name: string, songIds: string[] = []) => {
     const c = addSongs(newCollection(name), songIds);
     await saveCollection(c);
@@ -309,6 +327,7 @@ export function App() {
             todaySeconds={todaySeconds}
             lastPlayed={lastPlayed}
             onOpenPlan={openPlanItem}
+            challenge={challengeProps}
             onOpen={(song, queue) => setView({ name: 'play', song, queue })}
             onImport={onImport}
             onRecord={() => setView({ name: 'record' })}
@@ -358,11 +377,17 @@ export function App() {
             <EarTraining initialKind={view.kind} onExit={() => setView({ name: 'exercises' })} />
           </Suspense>
         )}
-        {view.name === 'progress' && <Progress songs={[...builtin, ...mine]} weeksAgo={view.weeksAgo} onOpenSong={(song, preset) => setView({ name: 'play', song, preset, returnTo: 'progress' })} />}
+        {view.name === 'progress' && <Progress songs={[...builtin, ...mine]} weeksAgo={view.weeksAgo} challenge={challengeProps} onOpenSong={(song, preset) => setView({ name: 'play', song, preset, returnTo: 'progress' })} />}
         {view.name === 'settings' && <SettingsPage onCheckup={() => setView({ name: 'checkup' })} />}
         {view.name === 'exam' && (
           <Suspense fallback={loading}>
-            <Exam songs={[...mine, ...builtin]} onExit={() => setView({ name: 'exercises' })} />
+            <Exam
+              songs={[...mine, ...builtin]}
+              onExit={() => {
+                setView({ name: 'exercises' });
+                void refresh();
+              }}
+            />
           </Suspense>
         )}
         {view.name === 'checkup' && (

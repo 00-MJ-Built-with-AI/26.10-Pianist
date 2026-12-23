@@ -1,27 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { MODE_LABELS, type Report } from '../engine/types';
 import type { Song } from '../music/types';
-import { dayKey, deleteSession, listDays, listSessions, streak, type Day } from '../store/db';
+import { dayKey, deleteSession, listBests, listDays, listSessions, streak, type Best, type Day } from '../store/db';
 import { closestRun, goalsOf, goalsText, listTargets, type Target } from '../store/targets';
 import { minutesText as minutes } from '../store/week';
 import type { PlayerPreset } from './Player';
+import { ChallengeCard, Milestones } from './Achievements';
 import { ReportView } from './Report';
 import { GoalBars, TargetDialog } from './Targets';
 import { WeekSection } from './WeekReport';
 
 const WEEKS = 15;
 
-export function Progress({ songs, weeksAgo = 0, onOpenSong }: { songs: Song[]; weeksAgo?: number; onOpenSong: (s: Song, preset?: PlayerPreset) => void }) {
+export function Progress({ songs, weeksAgo = 0, challenge, onOpenSong }: { songs: Song[]; weeksAgo?: number; challenge: ComponentProps<typeof ChallengeCard> | null; onOpenSong: (s: Song, preset?: PlayerPreset) => void }) {
   const [sessions, setSessions] = useState<Report[] | null>(null);
   const [days, setDays] = useState<Day[]>([]);
+  const [bests, setBests] = useState<Best[]>([]);
   const [open, setOpen] = useState<Report | null>(null);
   const [targets, setTargets] = useState<Target[]>(listTargets);
   const [editing, setEditing] = useState<Target | null>(null);
 
   const load = () => {
     setTargets(listTargets());
-    Promise.all([listSessions(Infinity), listDays()])
-      .then(([s, d]) => {
+    Promise.all([listSessions(Infinity), listDays(), listBests()])
+      .then(([s, d, b]) => {
+        setBests(b);
         setSessions(s);
         setDays(d);
       })
@@ -69,6 +72,8 @@ export function Progress({ songs, weeksAgo = 0, onOpenSong }: { songs: Song[]; w
         </div>
       </div>
 
+      {challenge && <ChallengeCard {...challenge} />}
+
       {sessions && <WeekSection sessions={sessions} days={days} targets={targets} songs={songs} weeksAgo={weeksAgo} onOpenSong={onOpenSong} />}
 
       <section>
@@ -84,6 +89,8 @@ export function Progress({ songs, weeksAgo = 0, onOpenSong }: { songs: Song[]; w
         </div>
         <div className="muted small">A day counts towards the streak after one minute of practice.</div>
       </section>
+
+      {sessions && <Milestones history={{ sessions, days, bests, songs }} />}
 
       <section>
         <h2>Targets</h2>
