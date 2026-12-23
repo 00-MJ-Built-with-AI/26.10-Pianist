@@ -6,6 +6,7 @@ import type { Best } from '../store/db';
 import { isAudioFile } from '../music/audioFiles';
 import { loadPref, savePref } from '../store/settings';
 import type { PlanItem } from '../store/plan';
+import { NextUp } from './NextUp';
 import { TodayPlan } from './TodayPlan';
 import { ChallengeCard } from './Achievements';
 import { SongDetails } from './SongDetails';
@@ -27,6 +28,7 @@ interface Props {
   todaySeconds: number;
   lastPlayed: Map<string, number>;
   onOpenPlan: (item: PlanItem) => void;
+  suggestions: ComponentProps<typeof NextUp> | null;
   challenge: ComponentProps<typeof ChallengeCard> | null;
   onOpen: (song: Song, queue?: Queue) => void;
   onImport: (files: File[], collection: Collection | null) => Promise<{ imported: Song[]; errors: string[] }>;
@@ -505,6 +507,7 @@ export function Library(props: Props) {
         <>
           <TodayPlan items={props.plan} todaySeconds={props.todaySeconds} onOpen={props.onOpenPlan} />
           {props.challenge && <ChallengeCard {...props.challenge} />}
+          {props.suggestions && <NextUp {...props.suggestions} />}
           <div className="lib-tools">
             <input
               className="search"

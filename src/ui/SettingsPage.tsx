@@ -588,6 +588,7 @@ export function SettingsPage({ onCheckup }: { onCheckup?: () => void }) {
         </div>
         <Slider label="Weak-bar items" value={s.maxFix} min={1} max={3} step={1} onChange={(v) => set({ maxFix: v })} />
         <Toggle label="Weekly challenge" hint="A new goal every Monday, chosen from what you play. You can swap it for another one." checked={s.weeklyChallenge} onChange={(v) => set({ weeklyChallenge: v })} />
+        <Toggle label="What to learn next" hint="Suggested pieces and training on the Library page, from your level and results." checked={s.suggestNext} onChange={(v) => set({ suggestNext: v })} />
         <Toggle label="Weekly report" hint="At the start of a new week, offers a summary of the last one. It's always on the Progress page too." checked={s.weeklyReport} onChange={(v) => set({ weeklyReport: v })} />
         <div className="setting">
           <div>

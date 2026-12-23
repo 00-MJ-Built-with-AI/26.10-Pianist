@@ -8,6 +8,7 @@ const ICONS: Record<PlanItem['kind'], string> = {
   review: '↺',
   new: '★',
   sight: '👁',
+  recital: '🎤',
 };
 
 export function TodayPlan({ items, todaySeconds, onOpen }: { items: PlanItem[]; todaySeconds: number; onOpen: (item: PlanItem) => void }) {

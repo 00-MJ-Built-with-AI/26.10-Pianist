@@ -157,6 +157,8 @@ export interface Settings {
   /** Offer last week's report at the start of a new week. */
   weeklyReport: boolean;
   weeklyChallenge: boolean;
+  /** What to learn next, on the Library page. */
+  suggestNext: boolean;
   /** Chord names above the music. */
   chordSymbols: boolean;
   /** The backing band. */
@@ -229,6 +231,7 @@ const DEFAULTS: Settings = {
   reminder: { on: false, time: '18:00' },
   weeklyReport: true,
   weeklyChallenge: true,
+  suggestNext: true,
   chordSymbols: false,
   band: { on: false, style: 'auto', drums: true, bass: true, chords: true },
   bandVolume: 0.6,

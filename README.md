@@ -106,6 +106,8 @@ metronome with count-in, A–B bar loops (click bars in the score) with automati
 * **Sound recordings** (`src/audio/capture.ts`, `src/store/takes.ts`): kept in their own local database, never synced; the oldest unkept ones make room for new ones.
 * **Training tools** (`src/music/games.ts`, `rhythmDrill.ts`, `theory.ts`, `metronome.ts`, `src/engine/touch.ts`, `sightTest.ts`): the logic is separate from the screens in `src/ui` and tested. Notation in the games is drawn as SVG (`src/ui/MusicSvg.tsx`).
 * **Free play** (`src/ui/FreePlay.tsx`, `src/music/key.ts`): the key is estimated from how long each note sounds (Krumhansl's key profiles).
+* **Plan**: recital planner with a goal for every day, practice journal, what to learn next, family dashboard, printable certificates
+* **Simplify** any piece, or have a left hand written for a tune
 * **Weekly report** (`src/store/week.ts`, `src/ui/WeekReport.tsx`): Monday to Sunday, worked out from the saved history; printable, and
   offered once at the start of a new week.
 * **Milestones and weekly challenge** (`src/store/milestones.ts`, `challenge.ts`, `achievements.ts`): counted from the history after

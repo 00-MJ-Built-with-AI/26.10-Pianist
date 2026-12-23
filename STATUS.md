@@ -8,7 +8,7 @@ At a glance:
 | | |
 | --- | --- |
 | ✅ Built and live | 100+ features (below) |
-| ⏳ Agreed and still to build | 17 features, in the order agreed |
+| ⏳ Agreed and still to build | 10 features, in the order agreed |
 | 🙋 Needs you | 7 things only you can do (2 more already done), and 4 decisions to make before those features are built |
 
 The top right of the app shows when the version you're running was published. If a newer one is online, it turns into an **Update available** button.
@@ -108,6 +108,9 @@ The top right of the app shows when the version you're running was published. If
 - **Note editor** (add, move, resize and delete notes, switch hands, undo) and **export** to MusicXML, MIDI or PDF.
 - **Collections**: ordered lists of songs, practised in order.
 - Search, sort, filter by level or tag, favourites, and each song's own name, emoji, colour, level, tags and notes.
+- **Simplify any piece** (✂ in the player): a little easier, much easier, or only the tune, with your own choice of hands and rhythm. Saved as a new copy; the original stays.
+- **Add a left hand** to a piece that has only a tune: block, broken, Alberti, waltz, octaves or single bass notes, written from the harmony.
+- **What to learn next** on the Library page: three pieces for your level (from your songs and the catalog) and the training that would help most.
 
 ### Exercises and training
 - Scales and arpeggios in all 12 keys, chord progressions, and endless sight-reading at four levels.
@@ -146,6 +149,10 @@ The top right of the app shows when the version you're running was published. If
   - stars per mode;
   - your practice streak, minutes practised and session history;
   - a daily practice plan with a goal and a reminder.
+- **Practice journal**: every day fills in by itself with what you played and new bests; add notes, a mood and goals to tick off; print it.
+- **Recital planner**: choose a piece and a date, and get a goal for every day (in Today’s practice too), a countdown and how ready the piece is.
+- **Family dashboard**: every player’s streak, minutes and recent stars.
+- **Certificates** to print for a passed mock exam, three stars, long streaks and reading levels.
 
 ### Personal settings and the app
 - **Players**: separate profiles, each with their own progress and settings.
@@ -189,7 +196,7 @@ The top right of the app shows when the version you're running was published. If
 21. ✅ **Duet mode**: Pianist plays the other hand, or a real duet partner part, and follows your tempo.
 22. ✅ **Touch and evenness trainer**: loud and soft on cue, and even scales (MIDI).
 23. ✅ **Sight-reading test**: a graded test with a new piece each time, and a reading level.
-24. **Practice journal**: a daily diary, filled in automatically, plus your own notes, goals and mood.
+24. ✅ **Practice journal**: a daily diary, filled in automatically, plus your own notes, goals and mood.
 
 **Step 4: across devices**
 
@@ -199,10 +206,10 @@ The top right of the app shows when the version you're running was published. If
 
 *Learn smarter*
 
-26. **Simplify any piece**: easier versions with one click (melody only, a simpler left hand, thinner chords, simpler rhythms).
-27. **Add a left hand**: Pianist writes a left-hand part for melody-only songs (block chords, broken chords, Alberti bass).
-28. **What to learn next**: suggests your next piece and exercise from your level and what you've mastered.
-29. **Recital planner**: a performance date for a piece, daily goals to get it ready, and a countdown.
+26. ✅ **Simplify any piece**: easier versions with one click (melody only, a simpler left hand, thinner chords, simpler rhythms).
+27. ✅ **Add a left hand**: Pianist writes a left-hand part for melody-only songs (block chords, broken chords, Alberti bass).
+28. ✅ **What to learn next**: suggests your next piece and exercise from your level and what you've mastered.
+29. ✅ **Recital planner**: a performance date for a piece, daily goals to get it ready, and a countdown.
 
 *Practice tools*
 
@@ -220,8 +227,8 @@ The top right of the app shows when the version you're running was published. If
 
 *Family and sharing*
 
-38. **Family dashboard**: every player's streak, minutes and recent stars on this device, on one screen.
-39. **Certificates**: printable certificates for a passed mock exam, 3 stars on a piece, or a long streak.
+38. ✅ **Family dashboard**: every player's streak, minutes and recent stars on this device, on one screen.
+39. ✅ **Certificates**: printable certificates for a passed mock exam, 3 stars on a piece, or a long streak.
 40. **Share a performance**: save a performance and its report as a file; the person you send it to opens it in Pianist.
 41. **Play with a friend online** 🙋: live duets or challenges between devices (needs a server; see below).
 
@@ -278,3 +285,4 @@ All other features can be built without further input.
 | 23 Dec 2026 | Pedal training: four drills that show exactly when your foot moved |
 | 24 December 2026 | Sound recordings, chord names, chord charts, the backing band and the duet partner |
 | 24 December 2026 | Note-reading games, rhythm trainer, theory lessons, touch trainer, sight-reading test, metronome, and free play with a jam band |
+| 24 December 2026 | | 24 December 2026 | Added: simplify any piece, add a left hand, what to learn next, recital planner, practice journal, family dashboard, certificates | |

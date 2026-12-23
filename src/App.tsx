@@ -25,6 +25,7 @@ import {
 import type { Report } from './engine/types';
 import { buildExercise, scaleExercise, sightReading, type SavedExercise } from './music/exercises';
 import { buildPlan, type PlanItem } from './store/plan';
+import { recitalItems, type Recital } from './store/recital';
 import { announce, checkAchievements, getChallenge, swapChallenge } from './store/achievements';
 import { challengeProgress, type ChallengePick } from './store/challenge';
 import type { ChallengeState } from './ui/Achievements';
@@ -200,14 +201,16 @@ export function App() {
   };
 
   const plan = useMemo(
-    () =>
-      buildPlan({
+    () => [
+      ...recitalItems(loadPref<Recital[]>('recitals', []), [...builtin, ...mine], sessions, new Date()),
+      ...buildPlan({
         today: new Date(),
         sessions,
         songs: [...builtin, ...mine],
         bests,
         options: { items: settings.planItems, maxFix: settings.maxFix, warmups: loadPref<SavedExercise[]>('myExercises', []) },
       }),
+    ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [sessions, builtin, mine, bests, settings.planItems, settings.maxFix, view.name],
   );
@@ -267,6 +270,11 @@ export function App() {
           nextAction={next ? { label: '↻ New piece', run: () => setView({ ...view, song: next() }) } : undefined}
           onNavigate={(song) => setView({ name: 'play', song, queue })}
           onEdit={() => setView({ name: 'edit', song: view.song, back: view })}
+          onMake={async (song) => {
+            await saveSong(song);
+            await refresh();
+            setView({ name: 'play', song });
+          }}
           onExit={() => setView(view.back ?? { name: view.returnTo ?? 'library' })}
           onSaved={refresh}
         />
@@ -332,6 +340,23 @@ export function App() {
             lastPlayed={lastPlayed}
             onOpenPlan={openPlanItem}
             challenge={challengeProps}
+            suggestions={
+              settings.suggestNext
+                ? {
+                    songs: [...builtin, ...mine],
+                    bests,
+                    sessions,
+                    onOpen: async (song, isNew) => {
+                      if (isNew) {
+                        await saveSong(song);
+                        await refresh();
+                      }
+                      setView({ name: 'play', song });
+                    },
+                    onTool: (id) => setView({ name: 'tool', id, returnTo: 'library' }),
+                  }
+                : null
+            }
             onOpen={(song, queue) => setView({ name: 'play', song, queue })}
             onImport={onImport}
             onRecord={() => setView({ name: 'record' })}

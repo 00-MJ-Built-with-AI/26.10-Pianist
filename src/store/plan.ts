@@ -16,7 +16,7 @@ export type PlanLaunch =
 
 export interface PlanItem {
   key: string;
-  kind: 'warmup' | 'fix' | 'review' | 'new' | 'sight';
+  kind: 'warmup' | 'fix' | 'review' | 'new' | 'sight' | 'recital';
   title: string;
   detail: string;
   minutes: number;
@@ -208,5 +208,5 @@ export function buildPlan(input: { today: Date; sessions: Report[]; songs: Song[
   });
 
   // The player chooses which kinds of item the plan has.
-  return items.filter((i) => want[i.kind]);
+  return items.filter((i) => (i.kind === 'recital' || want[i.kind]));
 }

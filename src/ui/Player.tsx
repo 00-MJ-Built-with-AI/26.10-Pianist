@@ -41,6 +41,7 @@ import { onKeyboardBase } from '../input/keyboard';
 import { actionFor, forControl, keyName, keyOf, type ShortcutAction } from '../input/shortcuts';
 import { ShortcutHelp } from './ShortcutSettings';
 import { getTarget, goalsText, reached, saveTarget } from '../store/targets';
+import { ArrangeDialog } from './ArrangeDialog';
 import { TargetDialog } from './Targets';
 
 const MODES: ModeKind[] = ['learn', 'practice', 'audition', 'roll', 'listen'];
@@ -77,6 +78,8 @@ interface Props {
   nextAction?: { label: string; run: () => void };
   onNavigate?: (song: Song) => void;
   onEdit?: () => void;
+  /** Saves a new version of this piece and opens it. */
+  onMake?: (song: Song) => void;
   onExit: () => void;
   onSaved?: () => void;
   /** Every finished run's report (the mock exam collects them). */
@@ -85,7 +88,7 @@ interface Props {
   test?: 'exam' | 'sight';
 }
 
-export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, onEdit, onExit, onSaved, onReport, test }: Props) {
+export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, onEdit, onMake, onExit, onSaved, onReport, test }: Props) {
   const settings = useSettings();
   const id = baseSong.id;
   // A guided start (today's plan, the mock exam) brings its own hands, tempo or loop: it neither uses nor changes what this piece remembers.
@@ -976,8 +979,9 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
   shortcutRef.current = shortcut;
   const [keysOpen, setKeysOpen] = useState(false);
   const [targetOpen, setTargetOpen] = useState(false);
+  const [arranging, setArranging] = useState(false);
   const target = useMemo(() => getTarget(id), [id, targetOpen, report]);
-  const dialogOpen = keysOpen || targetOpen || coachDialog || comparing;
+  const dialogOpen = keysOpen || targetOpen || arranging || coachDialog || comparing;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || forControl(e.target, e.code)) return;
@@ -1115,6 +1119,11 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
         {full && onEdit && (
           <button className="btn" disabled={running} onClick={onEdit} title="Fix or change notes">
             ✎ Edit
+          </button>
+        )}
+        {full && onMake && baseSong.notes.length > 0 && (
+          <button className="btn" disabled={running} onClick={() => setArranging(true)} title="An easier version, or a new left hand">
+            ✂ Simplify
           </button>
         )}
         {full && (
@@ -1569,6 +1578,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           onClose={() => setCoachDialog(false)}
         />
       )}
+      {arranging && onMake && <ArrangeDialog song={baseSong} onClose={() => setArranging(false)} onMake={onMake} />}
       {targetOpen && <TargetDialog song={baseSong} target={target} onClose={() => setTargetOpen(false)} />}
       {keysOpen && <ShortcutHelp onClose={() => setKeysOpen(false)} />}
       {comparing && report && <CompareTakes report={report} onClose={() => setComparing(false)} />}
