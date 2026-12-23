@@ -35,6 +35,7 @@ export const TOOLS = {
   chords: { icon: '🎼', name: 'Chord charts', what: 'Play from chord names or a lead sheet, on your own or with a band', group: 'Make music', Component: lazy(() => import('./ChordCharts').then((m) => ({ default: m.ChordCharts }))) },
   recital: { icon: '🎤', name: 'Recital planner', what: 'Pick a date and a piece, and get a goal for every day until then', group: 'Plan and share', Component: lazy(() => import('./RecitalPlanner').then((m) => ({ default: m.RecitalPlanner }))) },
   journal: { icon: '📓', name: 'Practice journal', what: 'What you played each day, with your own notes, mood and goals', group: 'Plan and share', Component: lazy(() => import('./Journal').then((m) => ({ default: m.Journal }))) },
+  lessons: { icon: '✉', name: 'Lessons and sharing', what: 'Lessons from a teacher, results and feedback, and performances from friends', group: 'Plan and share', Component: lazy(() => import('./Lessons').then((m) => ({ default: m.Lessons }))) },
   family: { icon: '👪', name: 'Family dashboard', what: 'Everyone’s streak, minutes and stars on one page', group: 'Plan and share', Component: lazy(() => import('./Family').then((m) => ({ default: m.Family }))) },
   certificates: { icon: '🏅', name: 'Certificates', what: 'Print one for an exam, three stars or a long streak', group: 'Plan and share', Component: lazy(() => import('./Certificates').then((m) => ({ default: m.Certificates }))) },
 } satisfies Record<string, Tool>;

@@ -43,7 +43,7 @@ interface Props {
 
 const LEVELS = ['', 'First steps', 'Beginner', 'Elementary', 'Intermediate', 'Advanced'];
 const BEST_MODES: ModeKind[] = ['learn', 'practice', 'audition', 'roll'];
-const ACCEPT = '.mid,.midi,.xml,.musicxml,.mxl';
+const ACCEPT = '.mid,.midi,.xml,.musicxml,.mxl,.pianist';
 const SOURCE_LABEL: Record<Song['source'], string> = {
   builtin: '',
   catalog: 'public domain',

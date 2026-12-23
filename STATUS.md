@@ -8,7 +8,7 @@ At a glance:
 | | |
 | --- | --- |
 | ✅ Built and live | 100+ features (below) |
-| ⏳ Agreed and still to build | 4 features, in the order agreed |
+| ⏳ Agreed and still to build | 1 features, in the order agreed |
 | 🙋 Needs you | 7 things only you can do (2 more already done), and 4 decisions to make before those features are built |
 
 The top right of the app shows when the version you're running was published. If a newer one is online, it turns into an **Update available** button.
@@ -99,6 +99,7 @@ The top right of the app shows when the version you're running was published. If
 - A **Show** row of one-tap switches for the piano, falling notes, key lights and every kind of label.
 - Themes (dark, light, high contrast) and hand colours, including a colour-blind setting.
 - **Chord names** above the sheet music, and the current and next chord next to the falling notes (Display menu). Pianist works them out from the notes, or uses the ones in an imported score. They print with the sheet too.
+- **Pencil on the sheet music**: three pencil colours, a highlighter, text notes, an eraser and undo. Marks are saved with the piece, stay on their bars at any zoom or layout, and print with the sheet. With a stylus, your palm doesn’t draw.
 
 ### Songs and library
 - 11 built-in public-domain or original pieces, including the original "Lantern River Lullaby".
@@ -155,6 +156,8 @@ The top right of the app shows when the version you're running was published. If
 - **Recital planner**: choose a piece and a date, and get a goal for every day (in Today’s practice too), a countdown and how ready the piece is.
 - **Family dashboard**: every player’s streak, minutes and recent stars.
 - **Certificates** to print for a passed mock exam, three stars, long streaks and reading levels.
+- **Share a performance**: the Share button on a report makes one `.pianist` file with what you played, the report and (when needed) the piece. The other person opens it in their own Pianist to listen and look.
+- **Lessons and sharing** (Exercises page): a teacher sets tasks (piece, mode, hands, bars, tempo, score to reach, note, date) and sends them as a file. The student opens it, practises with one press, sees each task ticked off, and sends the results back. The teacher listens, sees the reports, and returns stars and comments.
 
 ### Personal settings and the app
 - **Players**: separate profiles, each with their own progress and settings.
@@ -189,7 +192,7 @@ The top right of the app shows when the version you're running was published. If
 11. ✅ **Audio recording**: record your real piano sound, alongside the note replay.
 12. ✅ **Chord symbols and lead sheets**: chord names above the music, and playing from chord symbols.
 13. ✅ **Backing tracks**: drums, bass and band styles to play along with.
-14. **Teacher and student lessons** 🙋: lessons, assignments and feedback between a teacher and a student.
+14. ✅ **Teacher and student lessons**: lessons, assignments and feedback between a teacher and a student.
 15. ✅ **Public-domain catalog**
 
 **Step 3: learning and playing**
@@ -220,7 +223,7 @@ The top right of the app shows when the version you're running was published. If
 *Practice tools*
 
 30. ✅ **Play along with YouTube**: paste a link, slow it down, loop a section and practise next to it (YouTube's official player).
-31. **Pencil on the sheet music**: draw and write on the sheet, saved with each piece and printed with it.
+31. ✅ **Pencil on the sheet music**: draw and write on the sheet, saved with each piece and printed with it.
 32. ✅ **Voice commands**: say "start", "slower", "again" or "next bar" (Chrome).
 33. ✅ **Metronome page**: tap tempo, gradual speed-up, rhythm patterns and sounds, for practising from paper books.
 
@@ -235,7 +238,7 @@ The top right of the app shows when the version you're running was published. If
 
 38. ✅ **Family dashboard**: every player's streak, minutes and recent stars on this device, on one screen.
 39. ✅ **Certificates**: printable certificates for a passed mock exam, 3 stars on a piece, or a long streak.
-40. **Share a performance**: save a performance and its report as a file; the person you send it to opens it in Pianist.
+40. ✅ **Share a performance**: save a performance and its report as a file; the person you send it to opens it in Pianist.
 41. **Play with a friend online** 🙋: live duets or challenges between devices (needs a server; see below).
 
 ---
@@ -292,4 +295,5 @@ All other features can be built without further input.
 | 24 December 2026 | Sound recordings, chord names, chord charts, the backing band and the duet partner |
 | 24 December 2026 | Note-reading games, rhythm trainer, theory lessons, touch trainer, sight-reading test, metronome, and free play with a jam band |
 | 24 December 2026 | Simplify any piece, add a left hand, what to learn next, recital planner, practice journal, family dashboard and certificates |
-| 24 December 2026 | | 24 December 2026 | Play along with YouTube, voice commands, What’s new, app shortcuts, device theme, larger text and accessibility; light theme repaired | |
+| 24 December 2026 | Play along with YouTube, voice commands, What’s new, app shortcuts, device theme, larger text and accessibility; light theme repaired |
+| 24 December 2026 | Pencil on the sheet music, sharing a performance as a file, and lessons between a teacher and a student |

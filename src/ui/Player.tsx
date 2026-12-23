@@ -43,6 +43,8 @@ import { ShortcutHelp } from './ShortcutSettings';
 import { getTarget, goalsText, reached, saveTarget } from '../store/targets';
 import { useVoice, voiceSupported, type VoiceCommand } from '../input/voice';
 import { ArrangeDialog } from './ArrangeDialog';
+import { InkBar, useInk, type InkTool } from './InkLayer';
+import { hasInk, NO_INK } from '../music/ink';
 import { TargetDialog } from './Targets';
 
 const MODES: ModeKind[] = ['learn', 'practice', 'audition', 'roll', 'listen'];
@@ -1003,6 +1005,9 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
   const [keysOpen, setKeysOpen] = useState(false);
   const [targetOpen, setTargetOpen] = useState(false);
   const [arranging, setArranging] = useState(false);
+  const pencil = useInk(id);
+  const [inkTool, setInkTool] = useState<InkTool | null>(null);
+  const drawing = running || test ? null : inkTool;
   const target = useMemo(() => getTarget(id), [id, targetOpen, report]);
   const dialogOpen = keysOpen || targetOpen || arranging || coachDialog || comparing;
   useEffect(() => {
@@ -1159,7 +1164,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             🎯 {target?.reachedAt ? 'Target ✓' : 'Target'}
           </button>
         )}
-        {full && <ExportMenu song={song} disabled={running} chords={settings.chordSymbols} />}
+        {full && <ExportMenu song={song} disabled={running} chords={settings.chordSymbols} ink={pencil.ink} />}
         {full && <nav className="mode-tabs" aria-label="Practice mode">
           {MODES.map((m) => (
             <button
@@ -1448,6 +1453,11 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             𝄞 Score
           </button>
         )}
+        {showScore && (
+          <button className={`btn toggle ${inkTool ? 'on' : ''}`} disabled={running} aria-pressed={!!inkTool} onClick={() => setInkTool(inkTool ? null : 'red')} title="Draw and write on the sheet music. Your marks are saved with this piece and printed with it.">
+            ✏ Pencil{!inkTool && hasInk(pencil.ink) ? ' •' : ''}
+          </button>
+        )}
         </>)}
         {settings.simpleView && !test && (
           <>
@@ -1497,6 +1507,22 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
       )}
 
       {showScore && !concealScore && (
+        <>
+        {drawing && (
+          <InkBar
+            tool={drawing}
+            onTool={setInkTool}
+            ink={pencil.ink}
+            canUndo={pencil.canUndo}
+            onUndo={pencil.undo}
+            onClear={() => pencil.change(NO_INK)}
+            onMove={(by) => {
+              setLoopOn(false);
+              setStartMeasure((m) => Math.max(0, Math.min(song.measures.length - 1, m + by)));
+            }}
+            onDone={() => setInkTool(null)}
+          />
+        )}
         <ScoreView
           ref={scoreRef}
           song={song}
@@ -1507,7 +1533,11 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           fingering={settings.fingering}
           chords={settings.chordSymbols ? chords : null}
           barVisibility={barVisibility}
+          ink={pencil.ink}
+          inkTool={drawing}
+          onInk={pencil.change}
         />
+        </>
       )}
 
       <div className="stage-wrap">

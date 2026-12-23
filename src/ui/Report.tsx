@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MODE_LABELS, type Report } from '../engine/types';
 import type { Song } from '../music/types';
+import { ShareDialog } from './ShareRun';
 import { printPage } from './print';
 import { replayRecording } from './replay';
 import { TakeForReport } from './Takes';
@@ -12,6 +13,8 @@ import { getTarget, type Target } from '../store/targets';
 import { TargetDialog, TargetResult } from './Targets';
 
 interface Props {
+  /** Someone else's run: nothing about the player's own targets, takes or sharing. */
+  shared?: boolean;
   report: Report;
   song: Song | null;
   onClose: () => void;
@@ -336,7 +339,7 @@ function printReport(report: Report): void {
   printPage(`${report.songTitle.trim()} - Pianist report ${day}`);
 }
 
-export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onNext, nextTitle, onFix, onCompare, game }: Props) {
+export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onNext, nextTitle, onFix, onCompare, game, shared = false }: Props) {
   const sections = useSettings().reportSections;
   const hasMistakes = report.measures.some((m) => m.score !== null && m.score < 0.9);
   const [replaying, setReplaying] = useState(false);
@@ -357,7 +360,8 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
   };
 
   const j = report.judgments;
-  const [target, setTarget] = useState(() => getTarget(report.songId));
+  const [target, setTarget] = useState(() => (shared ? null : getTarget(report.songId)));
+  const [sharing, setSharing] = useState(false);
   const [editing, setEditing] = useState(false);
 
   return (
@@ -376,7 +380,7 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
 
         <Stats report={report} />
 
-        {(target || song) && (
+        {!shared && (target || song) && (
           <section>
             <h4>
               Target{' '}
@@ -411,7 +415,7 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
 
         <section>
           <h4>
-            Bar by bar <span className="muted">click a bar to loop it</span>
+            Bar by bar {onPracticeBars && <span className="muted">click a bar to loop it</span>}
           </h4>
           <div className="heat-strip">
             {report.measures.map((m) => (
@@ -455,12 +459,12 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
             <PassChips report={report} />
           </section>
         )}
-        <TakeForReport id={report.id} />
+        {!shared && <TakeForReport id={report.id} />}
 
         <footer className="report-actions">
           {report.recording.some((e) => e.type === 'on') && (
             <button className="btn" onClick={toggleReplay}>
-              {replaying ? '■ Stop replay' : '▶ Replay my performance'}
+              {replaying ? '■ Stop replay' : shared ? '▶ Replay the performance' : '▶ Replay my performance'}
             </button>
           )}
           {onCompare && (
@@ -483,6 +487,11 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
           <button className="btn" onClick={() => printReport(report)} title="Print it, or choose Save as PDF in the print window">
             🖨 Print / PDF
           </button>
+          {!shared && (
+            <button className="btn" onClick={() => setSharing(true)} title="A file with this performance and report, for someone else’s Pianist">
+              ↗ Share
+            </button>
+          )}
           <span className="spacer" />
           {onAgain && (
             <button className={`btn ${onNext ? '' : 'primary'}`} onClick={onAgain}>
@@ -500,6 +509,11 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
         </footer>
       </div>
       <PrintSheet report={report} song={song} target={target} sections={sections} />
+      {sharing && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <ShareDialog report={report} song={song} onClose={() => setSharing(false)} />
+        </div>
+      )}
       {editing && song && (
         // Clicks inside must not reach the report's backdrop.
         <div onClick={(e) => e.stopPropagation()}>

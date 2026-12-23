@@ -16,6 +16,15 @@ export interface NewsEntry {
 /** Newest first. Shown once after an update, and from the version text at the top right. */
 export const WHATS_NEW: NewsEntry[] = [
   {
+    n: 2,
+    date: '2026-12-24',
+    items: [
+      { icon: '✏', title: 'Pencil on the sheet music', what: 'Draw, highlight and write on any piece. Your marks are saved and printed with it.' },
+      { icon: '✉', title: 'Lessons and sharing', what: 'Lessons from a teacher, results and feedback, all sent as files.', tool: 'lessons' },
+      { icon: '↗', title: 'Share a performance', what: 'Use the Share button on any report. It opens in your friend’s Pianist.' },
+    ],
+  },
+  {
     n: 1,
     date: '2026-12-24',
     items: [

@@ -110,6 +110,8 @@ metronome with count-in, A–B bar loops (click bars in the score) with automati
 * **Simplify** any piece, or have a left hand written for a tune
 * **Play along with YouTube** videos, slower and with a part repeating
 * **Easy to use**: voice commands, app shortcuts, larger text, full keyboard control, light, dark, high-contrast and device themes
+* **Pencil**: draw, highlight and write on the sheet music; saved per piece and printed with it
+* **Lessons and sharing**: assignments, results and feedback between teacher and student, and performances for friends, all as `.pianist` files (no account or server)
 * **Weekly report** (`src/store/week.ts`, `src/ui/WeekReport.tsx`): Monday to Sunday, worked out from the saved history; printable, and
   offered once at the start of a new week.
 * **Milestones and weekly challenge** (`src/store/milestones.ts`, `challenge.ts`, `achievements.ts`): counted from the history after

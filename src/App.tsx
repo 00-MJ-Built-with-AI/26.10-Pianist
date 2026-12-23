@@ -25,6 +25,7 @@ import {
 import type { Report } from './engine/types';
 import { buildExercise, scaleExercise, sightReading, type SavedExercise } from './music/exercises';
 import { buildPlan, type PlanItem } from './store/plan';
+import { isShareFile, readShare } from './store/share';
 import { recitalItems, type Recital } from './store/recital';
 import { announce, checkAchievements, getChallenge, swapChallenge } from './store/achievements';
 import { challengeProgress, type ChallengePick } from './store/challenge';
@@ -193,6 +194,16 @@ export function App({ upToDate }: { upToDate?: Promise<void> }) {
   }, [settings]);
 
   const onImport = async (files: File[], into: Collection | null) => {
+    // A lesson, a performance or feedback someone sent opens on its own page.
+    const sent = files.find((f) => isShareFile(f.name));
+    if (sent) {
+      try {
+        setView({ name: 'tool', id: 'lessons', file: readShare(await sent.text()), returnTo: 'library' });
+        return { imported: [], errors: [] };
+      } catch (err) {
+        return { imported: [], errors: [`${sent.name}: ${err instanceof Error ? err.message : String(err)}`] };
+      }
+    }
     const imported: Song[] = [];
     const errors: string[] = [];
     for (const file of files) {
@@ -469,7 +480,7 @@ export function App({ upToDate }: { upToDate?: Promise<void> }) {
                     setView({ name: view.returnTo ?? 'exercises' });
                     void refresh();
                   }}
-                  onPlay={(song, preset) => setView({ name: 'play', song, preset, back: view })}
+                  onPlay={(song, preset) => setView({ name: 'play', song, preset, back: { ...view, file: undefined } })}
                   onSave={async (song) => {
                     await saveSong(song);
                     await refresh();

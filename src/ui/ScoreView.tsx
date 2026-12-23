@@ -4,9 +4,11 @@ import { chordSymbol, type ChordSpan } from '../music/chords';
 import { suggestFingering } from '../music/fingering';
 import { songToMusicXml } from '../music/musicxml';
 import { noteLabel, pitchName } from '../music/pitch';
+import { barBoxes, type BarBox, type Ink } from '../music/ink';
 import { measureIndexAt } from '../music/song';
 import type { Song } from '../music/types';
 import { resolveTheme, useSettings } from '../store/settings';
+import { InkLayer, type InkTool } from './InkLayer';
 
 /** A mistake to show on the sheet music. */
 export interface ScoreMark {
@@ -32,14 +34,10 @@ interface Props {
   chords?: ChordSpan[] | null;
   /** Memorizing: how visible each bar is (0–1). */
   barVisibility?: number[] | null;
-}
-
-/** A bar's rectangle on the rendered sheet (pixels). */
-interface Box {
-  x: number;
-  w: number;
-  y: number;
-  h: number;
+  /** The player's own marks; `inkTool` is set while drawing. */
+  ink?: Ink;
+  inkTool?: InkTool | null;
+  onInk?: (ink: Ink) => void;
 }
 
 /** Cursor positions: where each beat sits on the sheet. */
@@ -67,7 +65,7 @@ function heatColor(score: number): string {
  * pages that scroll down as the music moves to the next system.
  */
 export const ScoreView = forwardRef<ScoreHandle, Props>(function ScoreView(
-  { song, heat, loop, onMeasureClick, showPlayhead, fingering = false, chords = null, barVisibility = null },
+  { song, heat, loop, onMeasureClick, showPlayhead, fingering = false, chords = null, barVisibility = null, ink: marksInk, inkTool = null, onInk },
   ref,
 ) {
   const settings = useSettings();
@@ -88,7 +86,7 @@ export const ScoreView = forwardRef<ScoreHandle, Props>(function ScoreView(
   const headRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<BeatMap>({ beats: [0], xs: [0], ys: [0], hs: [0] });
   const notePos = useRef(new Map<string, { x: number; y: number }>());
-  const [boxes, setBoxes] = useState<Box[]>([]);
+  const [boxes, setBoxes] = useState<BarBox[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [marks, setMarksState] = useState<ScoreMark[]>([]);
@@ -168,18 +166,7 @@ export const ScoreView = forwardRef<ScoreHandle, Props>(function ScoreView(
         setHeads([...pos].map(([key, at]) => ({ ...at, pitch: Number(key.split('|')[1]) })));
 
         // Bar boxes (index = bar index of the song), spanning all staves of the system.
-        const bx: Box[] = [];
-        for (const staves of osmd.GraphicSheet.MeasureList) {
-          const present = staves.filter((m) => m);
-          if (!present.length) {
-            bx.push({ x: 0, w: 0, y: 0, h: 0 });
-            continue;
-          }
-          const ps = present[0].PositionAndShape;
-          const top = Math.min(...present.map((m) => m.PositionAndShape.AbsolutePosition.y)) * scale;
-          const bottom = Math.max(...present.map((m) => m.PositionAndShape.AbsolutePosition.y + 4)) * scale;
-          bx.push({ x: ps.AbsolutePosition.x * scale, w: ps.Size.width * scale, y: top - 18, h: bottom - top + 36 });
-        }
+        const bx = barBoxes(osmd.GraphicSheet.MeasureList, osmd.GraphicSheet.MusicPages, scale);
 
         // Beat → position from the cursor.
         const map: BeatMap = { beats: [], xs: [], ys: [], hs: [] };
@@ -391,6 +378,7 @@ export const ScoreView = forwardRef<ScoreHandle, Props>(function ScoreView(
               />
             );
           })}
+        {ready && marksInk && <InkLayer boxes={boxes} scale={UNIT_PX * zoom} ink={marksInk} tool={inkTool} onChange={onInk} />}
         {page && showPlayhead && ready && <div className="score-playhead page-head" ref={headRef} />}
       </div>
       {!page && showPlayhead && <div className="score-playhead" style={{ left: `${ANCHOR * 100}%` }} />}

@@ -1,5 +1,6 @@
 import { Midi } from '@tonejs/midi';
 import { chordsOf } from './chords';
+import { barBoxes, hasInk, inkSvg, type Ink } from './ink';
 import { songToMusicXml } from './musicxml';
 import type { Song } from './types';
 
@@ -63,7 +64,7 @@ const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
  * Opens the sheet music as printable A4 pages (the browser's print dialog can save it as a PDF).
  * Must be called from a click so the new window isn't blocked.
  */
-export function printScore(song: Song, opts: { chords?: boolean } = {}): void {
+export function printScore(song: Song, opts: { chords?: boolean; ink?: Ink } = {}): void {
   const w = window.open('', '_blank');
   if (!w) throw new Error('Your browser blocked the print window. Allow pop-ups for this site and try again.');
   w.document.write(`<!doctype html><title>${escapeHtml(song.title)}</title><p style="font-family:sans-serif">Preparing the score…</p>`);
@@ -87,7 +88,13 @@ export function printScore(song: Song, opts: { chords?: boolean } = {}): void {
       // An imported score keeps its own engraving; the others are written out again with their chord symbols.
       await osmd.load(opts.chords && song.source !== 'musicxml' ? songToMusicXml(song, { chords: chordsOf(song) }) : (song.scoreXml ?? songToMusicXml(song)));
       osmd.render();
-      const pages = [...host.querySelectorAll('svg')].map((s) => s.outerHTML).join('');
+      const sheets = [...host.querySelectorAll('svg')];
+      if (opts.ink && hasInk(opts.ink)) {
+        const scale = 10 * osmd.zoom;
+        const boxes = barBoxes(osmd.GraphicSheet.MeasureList, osmd.GraphicSheet.MusicPages, scale);
+        sheets.forEach((s, i) => s.insertAdjacentHTML('beforeend', inkSvg(opts.ink!, boxes, scale, i)));
+      }
+      const pages = sheets.map((s) => s.outerHTML).join('');
       w.document.open();
       w.document.write(
         `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(song.title)}</title>` +

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { downloadFile, printScore, safeFileName, songToExportXml, songToMidi } from '../music/export';
 import type { Song } from '../music/types';
+import { hasInk, type Ink } from '../music/ink';
 
 /** Download the song as MusicXML or MIDI, or print it (save as PDF from the print dialog). */
-export function ExportMenu({ song, disabled, chords }: { song: Song; disabled?: boolean; chords?: boolean }) {
+export function ExportMenu({ song, disabled, chords, ink }: { song: Song; disabled?: boolean; chords?: boolean; ink?: Ink }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -50,8 +51,8 @@ export function ExportMenu({ song, disabled, chords }: { song: Song; disabled?: 
           <button className="list-menu-new" onClick={() => run(() => downloadFile(songToMidi(song), `${name}.mid`, 'audio/midi'))}>
             MIDI file
           </button>
-          <button className="list-menu-new" onClick={() => run(() => printScore(song, { chords }))}>
-            Print / save as PDF{chords ? ' (with chord names)' : ''}
+          <button className="list-menu-new" onClick={() => run(() => printScore(song, { chords, ink }))}>
+            Print / save as PDF{chords || (ink && hasInk(ink)) ? ` (with ${[chords && 'chord names', ink && hasInk(ink) && 'your marks'].filter(Boolean).join(' and ')})` : ''}
           </button>
           {error && <div className="small error">{error}</div>}
         </div>
