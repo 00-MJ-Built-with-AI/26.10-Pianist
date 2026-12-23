@@ -512,7 +512,7 @@ export function Editor({ song, onCancel, onSave }: Props) {
         </button>
         <div className="group">
           <span className="label">New notes</span>
-          <select value={newLen} onChange={(e) => setNewLen(Number(e.target.value))} title="Length of new notes">
+          <select value={newLen} onChange={(e) => setNewLen(Number(e.target.value))} title="Length of new notes" aria-label="Length of new notes">
             <option value={4}>whole</option>
             <option value={2}>half</option>
             <option value={1}>quarter</option>
@@ -528,7 +528,7 @@ export function Editor({ song, onCancel, onSave }: Props) {
         </div>
         <div className="group">
           <span className="label">Snap</span>
-          <select value={grid} onChange={(e) => setGrid(Number(e.target.value))}>
+          <select aria-label="Snap to" value={grid} onChange={(e) => setGrid(Number(e.target.value))}>
             <option value={1}>beat</option>
             <option value={0.5}>1/8</option>
             <option value={0.25}>1/16</option>
@@ -537,11 +537,12 @@ export function Editor({ song, onCancel, onSave }: Props) {
         </div>
         <div className="group">
           <span className="label">Zoom</span>
-          <input type="range" min={24} max={160} value={ppb} onChange={(e) => setPpb(Number(e.target.value))} />
+          <input aria-label="Zoom" type="range" min={24} max={160} value={ppb} onChange={(e) => setPpb(Number(e.target.value))} />
         </div>
         <div className="group">
           <span className="label">Tempo</span>
           <input
+            aria-label="Tempo"
             type="number"
             className="num"
             min={20}
@@ -553,6 +554,7 @@ export function Editor({ song, onCancel, onSave }: Props) {
         <div className="group">
           <span className="label">Time</span>
           <select
+            aria-label="Time signature"
             value={doc.timeSig.join('/')}
             onChange={(e) => commit({ ...doc, timeSig: e.target.value.split('/').map(Number) as [number, number] })}
           >
@@ -563,7 +565,7 @@ export function Editor({ song, onCancel, onSave }: Props) {
         </div>
         <div className="group">
           <span className="label">Key</span>
-          <select value={doc.keyFifths} onChange={(e) => commit({ ...doc, keyFifths: Number(e.target.value) })}>
+          <select aria-label="Key" value={doc.keyFifths} onChange={(e) => commit({ ...doc, keyFifths: Number(e.target.value) })}>
             {Array.from({ length: 13 }, (_, i) => i - 6).map((f) => (
               <option key={f} value={f}>
                 {keyNames(f)}

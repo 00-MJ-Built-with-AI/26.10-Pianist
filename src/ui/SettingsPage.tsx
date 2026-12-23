@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { audioCtx, resumeAudio } from '../audio/audio';
 import { metronomeClick, piano } from '../audio/piano';
 import type { SelfTestResult } from '../input/mic/selftest';
+import { voiceSupported } from '../input/voice';
 import { inputHub } from '../input/hub';
 import { pitchName } from '../music/pitch';
 import { downloadFile } from '../music/export';
@@ -61,7 +62,7 @@ function Choice<T extends string | number>(props: { label: string; hint?: string
       </div>
       <div className="segmented">
         {props.options.map(([v, label]) => (
-          <button key={String(v)} className={`seg ${props.value === v ? 'on r' : ''}`} onClick={() => props.onChange(v)}>
+          <button key={String(v)} className={`seg ${props.value === v ? 'on r' : ''}`} aria-pressed={props.value === v} onClick={() => props.onChange(v)}>
             {label}
           </button>
         ))}
@@ -420,8 +421,19 @@ export function SettingsPage({ onCheckup }: { onCheckup?: () => void }) {
             ['dark', 'Dark'],
             ['light', 'Light'],
             ['contrast', 'High contrast'],
+            ['system', 'Same as my device'],
           ]}
           onChange={(v) => set({ theme: v })}
+        />
+        <Choice
+          label="Text size"
+          value={s.textSize}
+          options={[
+            [1, 'Normal'],
+            [1.15, 'Large'],
+            [1.3, 'Largest'],
+          ]}
+          onChange={(textSize) => set({ textSize })}
         />
         <div className="setting">
           <div>
@@ -500,6 +512,16 @@ export function SettingsPage({ onCheckup }: { onCheckup?: () => void }) {
           hint="Use spare keys (the lowest ones work well) or the soft and middle pedals as buttons. Needs MIDI."
           checked={s.handsFree}
           onChange={(v) => set({ handsFree: v })}
+        />
+        <Toggle
+          label="Voice commands"
+          hint={
+            voiceSupported()
+              ? 'On the practice screen, say “start”, “stop”, “again”, “slower”, “faster”, “next bar”, “bar 12”, “left hand” or “loop”. In English. Your browser does the listening: Chrome and Edge send the sound to their own speech service while this is on.'
+              : 'This browser has no speech recognition. Use Chrome or Edge.'
+          }
+          checked={s.voiceControl && voiceSupported()}
+          onChange={(v) => set({ voiceControl: v && voiceSupported() })}
         />
         {ACTIONS.map(([action, label]) => (
           <div key={action} className="setting">

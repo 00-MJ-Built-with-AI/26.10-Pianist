@@ -41,6 +41,7 @@ import { onKeyboardBase } from '../input/keyboard';
 import { actionFor, forControl, keyName, keyOf, type ShortcutAction } from '../input/shortcuts';
 import { ShortcutHelp } from './ShortcutSettings';
 import { getTarget, goalsText, reached, saveTarget } from '../store/targets';
+import { useVoice, voiceSupported, type VoiceCommand } from '../input/voice';
 import { ArrangeDialog } from './ArrangeDialog';
 import { TargetDialog } from './Targets';
 
@@ -975,6 +976,28 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
     }
     return true;
   };
+  const speak = (c: VoiceCommand) => {
+    const busy = running || countdown !== null;
+    if (c.do === 'start') {
+      if (!busy && !auditionBlocked) begin();
+    } else if (c.do === 'stop') {
+      if (busy) stop();
+    } else if (c.do === 'action') shortcut(c.action);
+    else if (c.do === 'tempo') {
+      const r = Math.max(0.25, Math.min(1.5, Math.round(c.percent / 5) / 20));
+      setRate(r);
+      setToast(`Tempo ${Math.round(r * 100)}%`);
+    } else if (c.do === 'bar') {
+      const m = song.measures.findIndex((x) => x.number === c.bar);
+      if (m < 0) return setToast(`This piece has no bar ${c.bar}`);
+      if (busy) stop();
+      setLoopOn(false);
+      setStartMeasure(m);
+      setToast(`From bar ${c.bar}`);
+    }
+  };
+  const voiceOn = settings.voiceControl && !test && voiceSupported();
+  const voice = useVoice(voiceOn, speak);
   const shortcutRef = useRef(shortcut);
   shortcutRef.current = shortcut;
   const [keysOpen, setKeysOpen] = useState(false);
@@ -1142,6 +1165,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             <button
               key={m}
               className={`tab ${mode === m ? 'active' : ''}`}
+              aria-pressed={mode === m}
               disabled={running}
               onClick={() => switchMode(m)}
             >
@@ -1151,6 +1175,11 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
         </nav>}
         {full && <InputBar />}
         {!full && <span className="spacer" />}
+        {voiceOn && (
+          <button className={`chip-btn voice ${voice.listening ? 'live' : ''}`} onClick={() => updateSettings({ voiceControl: false })} title={`${voice.problem || 'Voice commands are on'}. Click to switch them off.`}>
+            🎙 {voice.problem ? 'Can’t listen' : voice.heard ? `“${voice.heard}”` : 'Say “start”'}
+          </button>
+        )}
         {!settings.simpleView && !test && (
           <button className="btn ghost" onClick={() => updateSettings({ simpleView: true })} title="Show only the piece, Start, hands and tempo">
             Simple view
@@ -1253,6 +1282,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
           <div className="group" title={mode === 'listen' ? 'Volume' : "Volume of the hand Pianist plays"}>
             <span className="label">{mode === 'listen' ? 'Volume' : 'Its volume'}</span>
             <input
+              aria-label="Volume"
               type="range"
               min={0}
               max={1}
@@ -1267,6 +1297,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
         <div className="group tempo" title="Tempo">
           <span className="label">Tempo</span>
           <input
+            aria-label="Tempo"
             type="range"
             min={0.25}
             max={1.5}
@@ -1482,6 +1513,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
       <div className="stage-wrap">
         <canvas
           ref={canvasRef}
+          aria-label="Falling notes and piano keyboard"
           className={`stage ${concealStage ? 'concealed' : ''}`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -1515,7 +1547,7 @@ export function Player({ song: baseSong, queue, preset, nextAction, onNavigate, 
             </div>
           )}
         </div>
-        {toast && <div className="toast">{toast}</div>}
+        {toast && <div className="toast" role="status">{toast}</div>}
         {fixing !== null && (
           <div className="coach-banner">
             <div className="coach-text">

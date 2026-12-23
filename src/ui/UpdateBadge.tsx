@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { applyUpdate, CURRENT, formatBuildTime, useLatestVersion } from '../updates';
 
 /** Top right: when this version was published, and a button when a newer one is out. */
-export function UpdateBadge() {
+export function UpdateBadge({ onNews }: { onNews: () => void }) {
   const latest = useLatestVersion();
   const [updating, setUpdating] = useState(false);
   const dev = import.meta.env.DEV;
@@ -22,8 +22,8 @@ export function UpdateBadge() {
     );
   }
   return (
-    <span className="update-badge" title={dev ? 'Development build' : `Version ${CURRENT.id}. Pianist checks for updates every few minutes and each time you open it.`}>
+    <button className="update-badge link" onClick={onNews} title={`${dev ? 'Development build' : `Version ${CURRENT.id}. Pianist checks for updates every few minutes and each time you open it`}. Click to see what’s new.`}>
       {dev ? 'Dev build' : `Updated ${formatBuildTime(CURRENT.builtAt)}`}
-    </span>
+    </button>
   );
 }

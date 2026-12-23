@@ -1,3 +1,4 @@
+import { resolveTheme, type Settings } from '../store/settings';
 import type { Flash, KeyKind } from '../engine/controllers';
 import { NoteMark } from '../engine/types';
 import { isBlackKey, noteLabel, type NameStyle } from '../music/pitch';
@@ -42,7 +43,7 @@ export interface StageDisplay {
   fallSeconds: number;
   noteColors: 'hand' | 'pitch' | 'finger';
   noteGlow: boolean;
-  theme: 'dark' | 'light' | 'contrast';
+  theme: Settings['theme'];
   handColors: { R: string; L: string };
   showKeyboard?: boolean;
   /** Labels on the keys: note names, the computer keys that play them, or both. */
@@ -95,7 +96,7 @@ const DARK = {
 
 type Palette = typeof DARK;
 
-const THEMES: Record<StageDisplay['theme'], Palette> = {
+const THEMES: Record<ReturnType<typeof resolveTheme>, Palette> = {
   dark: DARK,
   light: {
     ...DARK,
@@ -139,7 +140,7 @@ const FINGER_COLORS = ['', '#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7'
 const pitchColor = (pitch: number, light: number) => `hsl(${(pitch % 12) * 30}, 75%, ${light}%)`;
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  const rr = Math.min(r, w / 2, h / 2);
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.beginPath();
   ctx.moveTo(x + rr, y);
   ctx.arcTo(x + w, y, x + w, y + h, rr);
@@ -265,7 +266,7 @@ export class Stage {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.kbSize = f.display.keyboardSize;
     this.kbHidden = f.display.showKeyboard === false;
-    this.C = { ...THEMES[f.display.theme ?? 'dark'], R: f.display.handColors.R, L: f.display.handColors.L };
+    this.C = { ...THEMES[resolveTheme(f.display.theme ?? 'dark')], R: f.display.handColors.R, L: f.display.handColors.L };
     this.C.Rhit = lighten(this.C.R, 0.55);
     this.C.Lhit = lighten(this.C.L, 0.55);
     const kbH = this.keyboardHeight();

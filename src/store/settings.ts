@@ -129,7 +129,9 @@ export interface Settings {
   noteColors: 'hand' | 'pitch' | 'finger';
   noteGlow: boolean;
   // Look
-  theme: 'dark' | 'light' | 'contrast';
+  theme: 'dark' | 'light' | 'contrast' | 'system';
+  /** Text size: 1 is normal. */
+  textSize: number;
   handColors: { R: string; L: string };
   // Sound
   pianoSound: 'grand' | 'bright' | 'mellow' | 'electric';
@@ -139,6 +141,8 @@ export interface Settings {
   scoreLayout: 'line' | 'page';
   // Hands-free control
   handsFree: boolean;
+  /** Spoken commands on the practice screen. */
+  voiceControl: boolean;
   controls: Partial<Record<ControlAction, ControlTrigger>>;
   /** Computer keys chosen for the practice screen (only those that differ from the defaults). */
   shortcuts: Shortcuts;
@@ -211,12 +215,14 @@ const DEFAULTS: Settings = {
   noteColors: 'hand',
   noteGlow: true,
   theme: 'dark',
+  textSize: 1,
   handColors: { R: '#4c9dff', L: '#38c98a' },
   pianoSound: 'grand',
   reverb: 0.15,
   scoreZoom: 0.85,
   scoreLayout: 'line',
   handsFree: false,
+  voiceControl: false,
   controls: {},
   shortcuts: {},
   scoreWeights: { notes: 3, timing: 1, tempo: 1, dynamics: 1 },
@@ -309,6 +315,18 @@ export function updateSettings(patch: Partial<Settings>): void {
 export function reloadSettings(): void {
   current = load();
   listeners.forEach((l) => l());
+}
+
+const systemLight = globalThis.matchMedia?.('(prefers-color-scheme: light)');
+systemLight?.addEventListener?.('change', () => {
+  if (current.theme !== 'system') return;
+  current = { ...current };
+  listeners.forEach((l) => l());
+});
+
+/** The theme to draw with: "system" follows the computer or phone. */
+export function resolveTheme(theme: Settings['theme']): 'dark' | 'light' | 'contrast' {
+  return theme === 'system' ? (systemLight?.matches ? 'light' : 'dark') : theme;
 }
 
 export function subscribeSettings(l: () => void): () => void {

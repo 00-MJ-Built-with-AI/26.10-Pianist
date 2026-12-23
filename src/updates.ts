@@ -58,6 +58,8 @@ export async function updateOnOpen(): Promise<void> {
     return;
   }
   await applyUpdate();
+  // The page is about to reload: nothing after this should run.
+  await new Promise(() => {});
 }
 
 const CHECK_EVERY_MS = 5 * 60 * 1000;

@@ -13,8 +13,19 @@
   --green: #38c98a;
   --red: #ff5d6c;
   --amber: #ffb84d;
+  --accent-ink: #ffd166;
+  --hover: #232a3d;
+  --hover-line: #3a4560;
+  --faint: #3a4152;
+  --bar: #10131a;
+  --glass: rgba(16, 19, 26, 0.88);
+  --cal1: #1f4d3a;
+  --cal2: #26794f;
+  --cal3: #2fa86a;
+  --cal4: #44d88c;
   --radius: 10px;
   color-scheme: dark;
+  font-size: calc(16px * var(--ts, 1));
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -29,6 +40,18 @@
   --muted: #6b707b;
   --accent: #d49a00;
   --score-bg: #fbfaf7;
+  --accent-ink: #8a6300;
+  --hover: #e2ded4;
+  --hover-line: #b9b2a2;
+  --faint: #c3bdb0;
+  --bar: #f0ede6;
+  --glass: rgba(255, 255, 255, 0.94);
+  --green: #1b9a66;
+  --red: #cf3346;
+  --cal1: #bfe5d1;
+  --cal2: #7fcaa5;
+  --cal3: #3aa877;
+  --cal4: #14724a;
   color-scheme: light;
 }
 
@@ -40,6 +63,14 @@
   border-color: #e0b44a;
 }
 
+/* The level labels are pastel on dark; on light pages they need ink. */
+:root[data-theme='light'] {
+  --l1: #12704a;
+  --l2: #1c5cab;
+  --l3: #8a5a00;
+  --l4: #b32638;
+}
+
 :root[data-theme='contrast'] {
   --bg: #000000;
   --bg2: #000000;
@@ -49,6 +80,11 @@
   --muted: #d0d0d0;
   --accent: #ffe14d;
   --score-bg: #000000;
+  --accent-ink: #ffe14d;
+  --hover: #2a2a2a;
+  --hover-line: #ffffff;
+  --bar: #000000;
+  --glass: rgba(0, 0, 0, 0.94);
 }
 
 :root[data-theme='contrast'] .btn,
@@ -99,11 +135,11 @@ kbd {
 }
 
 .small {
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
 }
 
 .gold {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .spacer {
@@ -126,8 +162,8 @@ kbd {
 }
 
 .btn:hover:not(:disabled) {
-  background: #232a3d;
-  border-color: #34405a;
+  background: var(--hover);
+  border-color: var(--hover-line);
 }
 
 .btn:disabled,
@@ -155,7 +191,7 @@ kbd {
 
 .btn.toggle.on {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
   background: rgba(255, 209, 102, 0.08);
 }
 
@@ -217,6 +253,8 @@ kbd {
 
 .app-head {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 8px;
   align-items: center;
   gap: 18px;
   padding: 12px 24px;
@@ -232,7 +270,7 @@ kbd {
   align-items: center;
   gap: 10px;
   font-weight: 750;
-  font-size: 19px;
+  font-size: calc(19px * var(--ts, 1));
   cursor: pointer;
 }
 
@@ -257,7 +295,7 @@ kbd {
 }
 
 .section-head h2 {
-  font-size: 20px;
+  font-size: calc(20px * var(--ts, 1));
 }
 
 .section-head .actions {
@@ -322,13 +360,13 @@ section {
 
 .card:hover,
 .card:focus-visible {
-  border-color: #3a4560;
+  border-color: var(--hover-line);
   transform: translateY(-2px);
   outline: none;
 }
 
 .card h3 {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts, 1));
   margin-top: 4px;
 }
 
@@ -343,7 +381,7 @@ section {
 }
 
 .level {
-  font-size: 11px;
+  font-size: calc(11px * var(--ts, 1));
   font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -353,20 +391,20 @@ section {
 }
 
 .level.l1 {
-  color: var(--green);
+  color: var(--l1, var(--green));
 }
 
 .level.l2 {
-  color: var(--blue);
+  color: var(--l2, var(--blue));
 }
 
 .level.l3 {
-  color: var(--amber);
+  color: var(--l3, var(--amber));
 }
 
 .level.l4,
 .level.l5 {
-  color: var(--red);
+  color: var(--l4, var(--red));
 }
 
 .card-bests {
@@ -380,7 +418,7 @@ section {
 .best {
   display: flex;
   flex-direction: column;
-  font-size: 11px;
+  font-size: calc(11px * var(--ts, 1));
 }
 
 .best-mode {
@@ -388,18 +426,18 @@ section {
 }
 
 .best-stars {
-  color: var(--accent);
+  color: var(--accent-ink);
   letter-spacing: 1px;
 }
 
 .best.none .best-stars {
-  color: #3a4152;
+  color: var(--faint);
 }
 
 /* ---------- today's plan */
 
 .today {
-  background: linear-gradient(180deg, #171c28, var(--bg2));
+  background: linear-gradient(180deg, var(--bg3), var(--bg2));
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 14px 16px;
@@ -414,7 +452,7 @@ section {
 }
 
 .today-head h2 {
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
 }
 
 .goal {
@@ -460,7 +498,7 @@ section {
 }
 
 .today-item:hover {
-  border-color: #3a4560;
+  border-color: var(--hover-line);
 }
 
 .today-item .tick {
@@ -471,7 +509,7 @@ section {
   place-items: center;
   border-radius: 50%;
   background: var(--bg2);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .today-item.done .tick {
@@ -525,7 +563,7 @@ section {
 
 .shelf-chip .count {
   opacity: 0.7;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   margin-left: 3px;
 }
 
@@ -571,12 +609,12 @@ section {
 }
 
 .icon-btn.in-list {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .order-no {
   font-weight: 750;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -599,7 +637,7 @@ section {
 }
 
 .list-menu-title {
-  font-size: 11px;
+  font-size: calc(11px * var(--ts, 1));
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
@@ -633,7 +671,7 @@ section {
   padding: 7px 8px;
   border: none;
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-ink);
   cursor: pointer;
   border-radius: 6px;
 }
@@ -659,7 +697,7 @@ section {
 }
 
 .queue-nav .icon-btn {
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
   line-height: 1;
 }
 
@@ -682,7 +720,7 @@ section {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: calc(13px * var(--ts, 1));
 }
 
 .led {
@@ -780,14 +818,14 @@ section {
 }
 
 .song-title h1 {
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .song-title .muted {
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
 }
 
 .mode-tabs {
@@ -807,7 +845,7 @@ section {
   gap: 10px 16px;
   padding: 8px 16px;
   border-bottom: 1px solid var(--line);
-  background: #10131a;
+  background: var(--bar);
 }
 
 .toolbar .group {
@@ -818,7 +856,7 @@ section {
 
 .toolbar .label {
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -882,14 +920,14 @@ section {
 .tempo .value {
   font-variant-numeric: tabular-nums;
   min-width: 112px;
-  font-size: 13px;
+  font-size: calc(13px * var(--ts, 1));
 }
 
 .check {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 13px;
+  font-size: calc(13px * var(--ts, 1));
   color: var(--muted);
   cursor: pointer;
 }
@@ -963,7 +1001,7 @@ section {
   transform: translate(-50%, 0);
   color: var(--red);
   font-weight: 800;
-  font-size: 13px;
+  font-size: calc(13px * var(--ts, 1));
   text-shadow: 0 0 6px rgba(255, 93, 108, 0.6);
 }
 
@@ -1034,32 +1072,32 @@ section {
 }
 
 .hud-line {
-  background: rgba(13, 15, 20, 0.82);
+  background: var(--glass);
   border: 1px solid var(--line);
   border-radius: 99px;
   padding: 6px 16px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts, 1));
   font-variant-numeric: tabular-nums;
 }
 
 .hud-line.rec {
-  color: #ff8a96;
+  color: var(--red);
 }
 
 .combo {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 750;
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
 }
 
 .waiting {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .hint {
   max-width: 560px;
   text-align: center;
-  background: rgba(13, 15, 20, 0.85);
+  background: var(--glass);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 14px 20px;
@@ -1101,7 +1139,7 @@ section {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  background: rgba(20, 24, 33, 0.94);
+  background: var(--glass);
   border: 1px solid var(--accent);
   border-radius: 12px;
   padding: 10px 14px;
@@ -1180,7 +1218,7 @@ section {
 }
 
 .report h4 {
-  font-size: 13px;
+  font-size: calc(13px * var(--ts, 1));
   margin-bottom: 8px;
 }
 
@@ -1197,13 +1235,13 @@ section {
 }
 
 .report-head h2 {
-  font-size: 22px;
+  font-size: calc(22px * var(--ts, 1));
   margin-top: 4px;
 }
 
 .eyebrow {
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -1213,19 +1251,19 @@ section {
 }
 
 .score-badge .big {
-  font-size: 44px;
+  font-size: calc(44px * var(--ts, 1));
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .stars span {
-  color: #3a4152;
-  font-size: 20px;
+  color: var(--faint);
+  font-size: calc(20px * var(--ts, 1));
 }
 
 .stars span.on {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .stat-row {
@@ -1240,7 +1278,7 @@ section {
   background: var(--bg3);
   border-radius: 10px;
   padding: 10px 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   color: var(--muted);
   display: flex;
   flex-direction: column;
@@ -1248,7 +1286,7 @@ section {
 
 .stat b {
   color: var(--text);
-  font-size: 19px;
+  font-size: calc(19px * var(--ts, 1));
   font-variant-numeric: tabular-nums;
 }
 
@@ -1264,7 +1302,7 @@ section {
   border-radius: 6px;
   border: none;
   cursor: pointer;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   font-weight: 650;
 }
 
@@ -1301,7 +1339,7 @@ section {
 .chart svg {
   width: 100%;
   height: auto;
-  background: #10131a;
+  background: var(--bar);
   border-radius: 8px;
   display: block;
 }
@@ -1313,7 +1351,7 @@ section {
 
 .chart .tick {
   fill: #5b6476;
-  font-size: 10px;
+  font-size: calc(10px * var(--ts, 1));
 }
 
 .chart .tick.end {
@@ -1374,7 +1412,7 @@ section {
   background: var(--bg3);
   border-radius: 99px;
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
 }
 
 .chip-good {
@@ -1436,7 +1474,7 @@ section {
 }
 
 .cal-text {
-  font-size: 20px;
+  font-size: calc(20px * var(--ts, 1));
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -1444,7 +1482,7 @@ section {
 .link-btn {
   border: none;
   background: none;
-  color: var(--accent);
+  color: var(--accent-ink);
   cursor: pointer;
   float: right;
   padding: 0;
@@ -1471,11 +1509,11 @@ section {
 
 .tile b {
   color: var(--text);
-  font-size: 26px;
+  font-size: calc(26px * var(--ts, 1));
 }
 
 .progress h2 {
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
   margin-bottom: 12px;
 }
 
@@ -1490,23 +1528,23 @@ section {
 
 .cal {
   border-radius: 3px;
-  background: #1a1f2b;
+  background: var(--bg3);
 }
 
 .cal.l1 {
-  background: #1f4d3a;
+  background: var(--cal1);
 }
 
 .cal.l2 {
-  background: #26794f;
+  background: var(--cal2);
 }
 
 .cal.l3 {
-  background: #2fa86a;
+  background: var(--cal3);
 }
 
 .cal.l4 {
-  background: #44d88c;
+  background: var(--cal4);
 }
 
 .cal.future {
@@ -1516,14 +1554,14 @@ section {
 .history {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts, 1));
 }
 
 .history th {
   text-align: left;
   color: var(--muted);
   font-weight: 500;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   padding: 6px 8px;
   border-bottom: 1px solid var(--line);
 }
@@ -1551,7 +1589,7 @@ section {
 }
 
 .settings h2 {
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
   margin-bottom: 8px;
 }
 
@@ -1660,7 +1698,7 @@ section {
 }
 
 .title-field {
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
   font-weight: 650;
   background: transparent;
   border: 1px solid transparent;
@@ -1734,7 +1772,7 @@ section {
 }
 
 .ex-card h2 {
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
 }
 
 .ex-card .form {
@@ -1787,7 +1825,7 @@ section {
 }
 
 .ear-status {
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
   min-height: 30px;
 }
 
@@ -1803,8 +1841,8 @@ section {
 
 .ear-message {
   margin-top: 6px;
-  font-size: 14px;
-  color: var(--accent);
+  font-size: calc(14px * var(--ts, 1));
+  color: var(--accent-ink);
 }
 
 .ear-keys {
@@ -1836,7 +1874,7 @@ section {
   justify-items: center;
   min-width: 58px;
   padding: 8px 10px 4px;
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
   font-weight: 700;
   color: var(--text);
   background: var(--bg3);
@@ -1851,7 +1889,7 @@ section {
 
 .pedal-chord > span {
   min-height: 20px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts, 1));
 }
 
 .pedal-chord.now {
@@ -1885,7 +1923,7 @@ section {
   width: 104px;
   padding: 7px 0;
   text-align: center;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts, 1));
   font-weight: 650;
   color: var(--muted);
   border: 1px solid var(--line);
@@ -1911,7 +1949,7 @@ section {
 }
 
 .pedal-line figcaption {
-  font-size: 13px;
+  font-size: calc(13px * var(--ts, 1));
   font-weight: 650;
 }
 
@@ -1988,8 +2026,8 @@ section {
 }
 
 .dropzone .big {
-  font-size: 34px;
-  color: var(--accent);
+  font-size: calc(34px * var(--ts, 1));
+  color: var(--accent-ink);
 }
 
 .audio-row {
@@ -2067,7 +2105,7 @@ section {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   color: var(--muted);
 }
 
@@ -2095,7 +2133,7 @@ section {
 }
 
 .rec-display {
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
   font-variant-numeric: tabular-nums;
 }
 
@@ -2232,7 +2270,7 @@ button,
 }
 
 .icon-btn.fav.on {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .card-tags {
@@ -2243,7 +2281,7 @@ button,
 }
 
 .tag {
-  font-size: 11px;
+  font-size: calc(11px * var(--ts, 1));
   padding: 1px 7px;
   border-radius: 99px;
   background: var(--bg3);
@@ -2278,7 +2316,7 @@ button,
   border: 1px solid var(--line);
   background: var(--bg3);
   cursor: pointer;
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
 }
 
 .avatar-pick button.on {
@@ -2344,7 +2382,7 @@ button,
 }
 
 .settings-nav a {
-  font-size: 13px;
+  font-size: calc(13px * var(--ts, 1));
   padding: 5px 11px;
   border-radius: 99px;
   border: 1px solid var(--line);
@@ -2379,7 +2417,7 @@ button,
 }
 
 .player-row select {
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
   background: var(--bg3);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -2425,7 +2463,7 @@ button,
   padding: 8px 16px;
   background: rgba(255, 209, 102, 0.12);
   border-bottom: 1px solid rgba(255, 209, 102, 0.4);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 @media (max-width: 900px) {
@@ -2449,7 +2487,7 @@ button,
 }
 
 .checkup-head h1 {
-  font-size: 22px;
+  font-size: calc(22px * var(--ts, 1));
   margin: 0;
   flex: 1;
 }
@@ -2467,7 +2505,7 @@ button,
 
 .checkup-card h2 {
   margin: 4px 0 8px;
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
 }
 
 .checkup-card h2:not(:first-child) {
@@ -2475,7 +2513,7 @@ button,
 }
 
 .checkup-text {
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
   line-height: 1.45;
 }
 
@@ -2507,14 +2545,14 @@ button,
 
 .checkup-ok {
   color: var(--good, #38c98a);
-  font-size: 20px;
+  font-size: calc(20px * var(--ts, 1));
   margin-left: 6px;
 }
 
 .small-btn {
   margin-left: 8px;
   padding: 2px 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
 }
 
 .findings {
@@ -2539,7 +2577,7 @@ button,
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   font-weight: 700;
   color: #0d0f14;
   margin-top: 1px;
@@ -2577,7 +2615,7 @@ button,
 }
 
 .view-strip .label {
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   color: var(--muted);
   margin-right: 2px;
 }
@@ -2595,7 +2633,7 @@ button,
   color: var(--muted);
   border-radius: 99px;
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   cursor: pointer;
 }
 
@@ -2609,7 +2647,7 @@ button,
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: calc(13px * var(--ts, 1));
   color: var(--muted);
 }
 
@@ -2618,7 +2656,7 @@ button,
   border: 1px solid var(--line);
   border-radius: 99px;
   padding: 2px 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
 }
 
 /* ---------- mode options */
@@ -2660,7 +2698,7 @@ button,
 
 .mode-section h3 {
   margin: 14px 0 8px;
-  font-size: 15px;
+  font-size: calc(15px * var(--ts, 1));
 }
 
 /* ---------- audition: hidden stage, countdown */
@@ -2675,7 +2713,7 @@ button,
   display: grid;
   place-content: center;
   text-align: center;
-  font-size: 22px;
+  font-size: calc(22px * var(--ts, 1));
   gap: 6px;
   pointer-events: none;
 }
@@ -2685,9 +2723,9 @@ button,
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 120px;
+  font-size: calc(120px * var(--ts, 1));
   font-weight: 800;
-  color: var(--accent);
+  color: var(--accent-ink);
   text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
   pointer-events: none;
   animation: countdown-pop 0.9s ease-out;
@@ -2710,8 +2748,8 @@ button,
 /* ---------- Piano Roll game */
 
 .hud .points {
-  color: var(--accent);
-  font-size: 16px;
+  color: var(--accent-ink);
+  font-size: calc(16px * var(--ts, 1));
 }
 
 .hud .lives {
@@ -2725,11 +2763,11 @@ button,
 }
 
 .high-scores li.this {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .game-result h4 {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* ---------- compare takes */
@@ -2747,7 +2785,7 @@ button,
 }
 
 .compare-head .big {
-  font-size: 34px;
+  font-size: calc(34px * var(--ts, 1));
   font-weight: 800;
 }
 
@@ -2775,7 +2813,7 @@ button,
 
 .cmp {
   text-align: center;
-  font-size: 11px;
+  font-size: calc(11px * var(--ts, 1));
   border-radius: 4px;
   padding: 3px 0;
   color: #0d0f14;
@@ -2803,7 +2841,7 @@ button,
 .score-letter {
   position: absolute;
   transform: translateY(-50%);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 700;
   pointer-events: none;
   white-space: nowrap;
@@ -2859,17 +2897,17 @@ button,
 }
 
 .exam-total .big {
-  font-size: 54px;
+  font-size: calc(54px * var(--ts, 1));
   font-weight: 800;
 }
 
 .grade {
-  font-size: 22px;
+  font-size: calc(22px * var(--ts, 1));
 }
 
 .grade.distinction,
 .grade.merit {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .grade.not-yet {
@@ -2894,7 +2932,7 @@ button,
 /* ---------- version / update badge (top right) */
 
 .update-badge {
-  font-size: 11px;
+  font-size: calc(11px * var(--ts, 1));
   color: var(--muted);
   white-space: nowrap;
   padding: 3px 8px;
@@ -2937,7 +2975,7 @@ button,
   border: 1px solid var(--line);
   color: var(--muted);
   cursor: pointer;
-  font-size: 13px;
+  font-size: calc(13px * var(--ts, 1));
   padding: 4px 11px;
 }
 
@@ -3009,7 +3047,7 @@ button,
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   color: var(--muted);
 }
 
@@ -3189,7 +3227,7 @@ button,
 }
 
 .catalog-open:hover b {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .catalog-open .level {
@@ -3249,7 +3287,7 @@ button,
   left: 6px;
   top: 45%;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--ts, 1));
 }
 
 .memo-strip {
@@ -3319,7 +3357,7 @@ button,
 
 .sync-btn.attention {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .catalog .lib-tools select {
@@ -3338,7 +3376,7 @@ button,
 
   .nav .tab {
     padding: 8px 6px;
-    font-size: 14px;
+    font-size: calc(14px * var(--ts, 1));
   }
 
   .player-row,
@@ -3354,7 +3392,7 @@ button,
   }
 
   .history {
-    font-size: 12px;
+    font-size: calc(12px * var(--ts, 1));
   }
 
   .history th,
@@ -3405,7 +3443,7 @@ button,
 
 .key-btn.learning {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
   opacity: 1;
 }
 
@@ -3426,7 +3464,7 @@ button,
   grid-template-columns: 116px 1fr 104px;
   align-items: center;
   gap: 12px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts, 1));
 }
 
 .target-goal.met .target-goal-name {
@@ -3504,7 +3542,7 @@ button,
   .target-goal {
     grid-template-columns: 96px minmax(0, 1fr) 104px;
     gap: 8px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ts, 1));
   }
 }
 
@@ -3581,7 +3619,7 @@ button,
   height: 34px;
   border-radius: 50%;
   background: var(--bg3);
-  color: var(--accent);
+  color: var(--accent-ink);
   filter: grayscale(1);
   opacity: 0.6;
 }
@@ -3592,7 +3630,7 @@ button,
 }
 
 .milestone-value {
-  font-size: 19px;
+  font-size: calc(19px * var(--ts, 1));
   font-weight: 700;
 }
 
@@ -3678,7 +3716,7 @@ button,
   z-index: 1;
   padding: 0 4px;
   background: var(--bg2);
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   font-weight: 600;
 }
 
@@ -3708,14 +3746,14 @@ button,
   top: -8px;
   margin-left: 8px;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   color: var(--muted);
 }
 
 .week-names {
   margin-top: 6px;
   text-align: center;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   color: var(--muted);
 }
 
@@ -3793,6 +3831,8 @@ button,
   }
 
   .print-sheet {
+    --ts: 1;
+    font-size: 16px;
     --bg: #fff;
     --bg2: #fff;
     --bg3: #f0eee9;
@@ -3800,6 +3840,7 @@ button,
     --text: #1b1d22;
     --muted: #5d626d;
     --accent: #b88400;
+    --accent-ink: #8a6300;
     --blue: #1f6fd1;
     --green: #16875a;
     --red: #d13447;
@@ -3854,7 +3895,7 @@ button,
   }
 
   .print-sheet .stars span.on {
-    color: var(--accent);
+    color: var(--accent-ink);
   }
 
   .print-sheet .heat {

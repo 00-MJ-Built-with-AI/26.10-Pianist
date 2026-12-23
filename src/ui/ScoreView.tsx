@@ -6,7 +6,7 @@ import { songToMusicXml } from '../music/musicxml';
 import { noteLabel, pitchName } from '../music/pitch';
 import { measureIndexAt } from '../music/song';
 import type { Song } from '../music/types';
-import { useSettings } from '../store/settings';
+import { resolveTheme, useSettings } from '../store/settings';
 
 /** A mistake to show on the sheet music. */
 export interface ScoreMark {
@@ -73,7 +73,7 @@ export const ScoreView = forwardRef<ScoreHandle, Props>(function ScoreView(
   const settings = useSettings();
   const zoom = settings.scoreZoom;
   const page = settings.scoreLayout === 'page';
-  const ink = INK[settings.theme] ?? INK.dark;
+  const ink = INK[resolveTheme(settings.theme)] ?? INK.dark;
 
   // Imported MusicXML keeps its engraving (and its own fingering); generated scores get suggestions.
   // Scores that print their own chord names don't get them twice.

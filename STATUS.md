@@ -8,7 +8,7 @@ At a glance:
 | | |
 | --- | --- |
 | ✅ Built and live | 100+ features (below) |
-| ⏳ Agreed and still to build | 10 features, in the order agreed |
+| ⏳ Agreed and still to build | 4 features, in the order agreed |
 | 🙋 Needs you | 7 things only you can do (2 more already done), and 4 decisions to make before those features are built |
 
 The top right of the app shows when the version you're running was published. If a newer one is online, it turns into an **Update available** button.
@@ -58,6 +58,7 @@ The top right of the app shows when the version you're running was published. If
 - **Play along** (🥁): a backing band with drums, bass and chords in six styles (pop, rock, ballad, waltz, jazz swing, bossa nova). It follows the piece's own chords, your tempo and your loops.
 - **Duet partner**: Pianist adds a second player's part, low notes, high chords or both. It stays out of the keys you need, follows your pace in Practice and waits with you in Learn. (Pianist can also play your other hand, as before.)
 - **Record sound** (⏺): records your real piano through the microphone, Pianist's own sound, or both, while you play. Listen from the report or the Progress page, or save it as a file. The oldest recordings are removed when space runs low, except those you mark 📌 Keep. They stay on this device.
+- **Voice commands** (Chrome and Edge; off until you switch it on): “start”, “stop”, “again”, “slower”, “tempo 80 percent”, “next bar”, “bar 12”, “left hand”, “loop”.
 
 ### Options for each mode (⚙ button)
 - **Learn**:
@@ -131,6 +132,7 @@ The top right of the app shows when the version you're running was published. If
 - **Sight-reading test**: five new pieces that get harder or easier as you go, and a reading level from 0 to 8 that you can follow over time. Only the first try counts, and only the sheet is shown.
 - **Metronome**: tap tempo, strong, normal and silent beats, eighths, triplets, sixteenths and swing, a drum kit, gradual speed-up, silent bars that test your inner beat, and saved settings.
 - **Free play and jam**: shows the chord and key as you play. Press **Keep** after a good moment to save it as an idea, listen again, or turn it into sheet music. Or jam with the band over seven chord loops in any key.
+- **Play along with YouTube**: paste a link, slow the video down, repeat a part of it, and see the chords you play under it. Your links are kept.
 
 ### Reports and progress
 - **Report** after each run:
@@ -162,6 +164,10 @@ The top right of the app shows when the version you're running was published. If
 - **Installable app** that works offline after the first visit, made for tablets.
 - **Light on tablets**: the piano sound uses about 45 MB instead of 162 MB, and nothing is redrawn when idle.
 - **Always up to date**: when you open the app, it switches to the newest version on its own. While it's open, it checks every 5 minutes and whenever you come back to it. The top right shows the publish date, or an **Update available** button.
+- **What’s new** opens once after an update, and from the date at the top right.
+- **App shortcuts**: press and hold (or right-click) the installed app’s icon for Continue last piece, Today’s practice or Piano check-up.
+- **Same as my device** theme, and the light theme is now readable on every page.
+- **Text size** (normal, large, largest), every dialog and page usable from the keyboard, names for screen readers, and less movement when your device asks for it.
 
 ---
 
@@ -213,17 +219,17 @@ The top right of the app shows when the version you're running was published. If
 
 *Practice tools*
 
-30. **Play along with YouTube**: paste a link, slow it down, loop a section and practise next to it (YouTube's official player).
+30. ✅ **Play along with YouTube**: paste a link, slow it down, loop a section and practise next to it (YouTube's official player).
 31. **Pencil on the sheet music**: draw and write on the sheet, saved with each piece and printed with it.
-32. **Voice commands**: say "start", "slower", "again" or "next bar" (Chrome).
+32. ✅ **Voice commands**: say "start", "slower", "again" or "next bar" (Chrome).
 33. ✅ **Metronome page**: tap tempo, gradual speed-up, rhythm patterns and sounds, for practising from paper books.
 
 *App*
 
-34. **What's new panel**: after each update, a short list of what changed, shown once.
-35. **App shortcuts**: long-press the installed app's icon for "Continue last piece", "Today's plan" or "Piano check-up".
-36. **Follow system theme**: light or dark switches with your computer's setting.
-37. **Bigger text and accessibility**: a larger-text option, full keyboard navigation and screen-reader labels.
+34. ✅ **What's new panel**: after each update, a short list of what changed, shown once.
+35. ✅ **App shortcuts**: long-press the installed app's icon for "Continue last piece", "Today's plan" or "Piano check-up".
+36. ✅ **Follow system theme**: light or dark switches with your computer's setting.
+37. ✅ **Bigger text and accessibility**: a larger-text option, full keyboard navigation and screen-reader labels.
 
 *Family and sharing*
 
@@ -285,4 +291,5 @@ All other features can be built without further input.
 | 23 Dec 2026 | Pedal training: four drills that show exactly when your foot moved |
 | 24 December 2026 | Sound recordings, chord names, chord charts, the backing band and the duet partner |
 | 24 December 2026 | Note-reading games, rhythm trainer, theory lessons, touch trainer, sight-reading test, metronome, and free play with a jam band |
-| 24 December 2026 | | 24 December 2026 | Added: simplify any piece, add a left hand, what to learn next, recital planner, practice journal, family dashboard, certificates | |
+| 24 December 2026 | Simplify any piece, add a left hand, what to learn next, recital planner, practice journal, family dashboard and certificates |
+| 24 December 2026 | | 24 December 2026 | Play along with YouTube, voice commands, What’s new, app shortcuts, device theme, larger text and accessibility; light theme repaired | |

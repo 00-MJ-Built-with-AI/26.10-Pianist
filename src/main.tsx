@@ -4,14 +4,16 @@ import { App } from './App';
 import './styles.css';
 import './tools.css';
 import { NewsToast } from './ui/Achievements';
+import { installDialogs } from './ui/a11y';
 import { updateOnOpen } from './updates';
 
 // Opening the app always lands on the newest version.
-void updateOnOpen();
+const upToDate = updateOnOpen();
+installDialogs();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <App upToDate={upToDate} />
     <NewsToast />
   </StrictMode>,
 );

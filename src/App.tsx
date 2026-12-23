@@ -30,13 +30,15 @@ import { announce, checkAchievements, getChallenge, swapChallenge } from './stor
 import { challengeProgress, type ChallengePick } from './store/challenge';
 import type { ChallengeState } from './ui/Achievements';
 import { useReminder } from './ui/reminder';
-import { useSettings, loadPref } from './store/settings';
+import { resolveTheme, useSettings, loadPref } from './store/settings';
 import { InputBar } from './ui/InputBar';
 import { InstallButton } from './ui/InstallButton';
 import { ProfileMenu } from './ui/ProfileMenu';
 import { SyncButton } from './ui/SyncPanel';
 import { SYNCED_EVENT, syncSoon } from './sync/sync';
 import { UpdateBadge } from './ui/UpdateBadge';
+import { WhatsNew } from './ui/WhatsNew';
+import { markNewsSeen, unseenNews, type NewsEntry } from './whatsNew';
 import { Library, type Queue } from './ui/Library';
 import type { PlayerPreset } from './ui/Player';
 import type { EarKind } from './music/ear';
@@ -68,7 +70,7 @@ type View =
   | { name: 'ear'; kind: EarKind | 'custom' }
   | { name: 'tool'; id: ToolId; file?: unknown; returnTo?: Tab };
 
-export function App() {
+export function App({ upToDate }: { upToDate?: Promise<void> }) {
   const [view, setView] = useState<View>({ name: 'library' });
   const [mine, setMine] = useState<Song[]>([]);
   const [bests, setBests] = useState<Best[]>([]);
@@ -76,6 +78,12 @@ export function App() {
   const [sessions, setSessions] = useState<Report[]>([]);
   const [days, setDays] = useState<Day[]>([]);
   const [challenge, setChallenge] = useState<ChallengeState | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  // After an update: what changed, once. Not over an app shortcut that opens something else.
+  const [news, setNews] = useState<NewsEntry[] | 'all' | null>(() => {
+    const fresh = unseenNews();
+    return fresh.length && !new URLSearchParams(location.search).has('go') ? fresh : null;
+  });
   const settings = useSettings();
   const builtin = useMemo(() => builtinSongs(), []);
 
@@ -94,6 +102,7 @@ export function App() {
     } catch (err) {
       console.warn('Storage unavailable', err);
     }
+    setLoaded(true);
   }, [builtin]);
 
   /** After any change: read everything again, and sync it when that is switched on. */
@@ -175,10 +184,12 @@ export function App() {
     piano.electric = settings.pianoSound === 'electric';
     // Theme and hand colours for the whole interface.
     const root = document.documentElement;
-    root.dataset.theme = settings.theme;
+    const theme = resolveTheme(settings.theme);
+    root.dataset.theme = theme;
+    root.style.setProperty('--ts', String(settings.textSize));
     root.style.setProperty('--hand-r', settings.handColors.R);
     root.style.setProperty('--hand-l', settings.handColors.L);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', settings.theme === 'light' ? '#f6f4ef' : '#0d0f14');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f6f4ef' : '#0d0f14');
   }, [settings]);
 
   const onImport = async (files: File[], into: Collection | null) => {
@@ -241,6 +252,26 @@ export function App() {
     }
   };
 
+  // App shortcuts (the menu of the app's icon) open the app with ?go=…
+  const goRef = useRef<() => void>(() => {});
+  goRef.current = () => {
+    const go = new URLSearchParams(location.search).get('go');
+    if (!go) return;
+    if (go === 'continue') {
+      const songs = [...builtin, ...mine];
+      const last = sessions.find((r) => songs.some((s) => s.id === r.songId));
+      if (last) setView({ name: 'play', song: songs.find((s) => s.id === last.songId)! });
+    } else if (go === 'plan') {
+      const next = plan.find((i) => !i.done);
+      if (next) openPlanItem(next);
+    } else if (go === 'checkup') setView({ name: 'checkup' });
+    // Once the app is known to stay (no update about to reload it), a refresh shouldn't jump again.
+    void upToDate?.then(() => history.replaceState(null, '', location.pathname));
+  };
+  useEffect(() => {
+    if (loaded) goRef.current();
+  }, [loaded]);
+
   const openChallenge = (p: ChallengePick) => {
     const song = p.kind === 'raise' && [...builtin, ...mine].find((s) => s.id === p.songId);
     setView(song ? { name: 'play', song, preset: { mode: 'practice', loop: null } } : { name: p.kind === 'raise' ? 'library' : 'exercises' });
@@ -300,14 +331,17 @@ export function App() {
 
   return (
     <div className="shell">
+      <a className="skip-link" href="#content" onClick={(e) => { e.preventDefault(); document.getElementById('content')?.focus(); }}>
+        Skip to the page
+      </a>
       <header className="app-head" ref={headRef}>
-        <div className="brand" onClick={() => setView({ name: 'library' })}>
+        <button className="brand" onClick={() => setView({ name: 'library' })} title="Library">
           <img src="/favicon.svg" alt="" width={28} height={28} />
           Pianist
-        </div>
-        <nav className="nav">
+        </button>
+        <nav className="nav" aria-label="Pages">
           {(['library', 'catalog', 'exercises', 'progress', 'settings'] as const).map((n) => (
-            <button key={n} className={`tab ${view.name === n ? 'active' : ''}`} onClick={() => setView({ name: n })}>
+            <button key={n} className={`tab ${view.name === n ? 'active' : ''}`} aria-current={view.name === n ? 'page' : undefined} onClick={() => setView({ name: n })}>
               {n[0].toUpperCase() + n.slice(1)}
             </button>
           ))}
@@ -317,7 +351,7 @@ export function App() {
         <InstallButton />
         <InputBar />
         <SyncButton />
-        <UpdateBadge />
+        <UpdateBadge onNews={() => setNews('all')} />
       </header>
       {reminderText && (
         <div className="reminder-banner">
@@ -328,7 +362,21 @@ export function App() {
         </div>
       )}
       {view.name === 'library' && <WeekNotice days={days} onOpen={() => setView({ name: 'progress', weeksAgo: 1 })} />}
-      <main className="main">
+      {news && (
+        <WhatsNew
+          entries={news === 'all' ? undefined : news}
+          onClose={() => {
+            markNewsSeen();
+            setNews(null);
+          }}
+          onTool={(id) => {
+            markNewsSeen();
+            setNews(null);
+            setView({ name: 'tool', id, returnTo: 'library' });
+          }}
+        />
+      )}
+      <main className="main" id="content" tabIndex={-1}>
         {view.name === 'library' && (
           <Library
             builtin={builtin}

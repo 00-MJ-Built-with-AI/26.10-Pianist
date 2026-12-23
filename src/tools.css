@@ -44,7 +44,7 @@
 }
 
 .tool-groups h2 {
-  font-size: 15px;
+  font-size: calc(15px * var(--ts, 1));
   margin-bottom: 8px;
 }
 
@@ -73,7 +73,7 @@
 
 .tool-tile > span:first-child {
   grid-row: span 2;
-  font-size: 24px;
+  font-size: calc(24px * var(--ts, 1));
 }
 
 .pick {
@@ -85,7 +85,7 @@
 
 .pick .label {
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   margin-right: 4px;
 }
 
@@ -106,7 +106,7 @@
   position: absolute;
   font-weight: 700;
   line-height: 1;
-  color: var(--accent);
+  color: var(--accent-ink);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -123,11 +123,11 @@
 }
 
 .chord-now b {
-  font-size: 30px;
+  font-size: calc(30px * var(--ts, 1));
 }
 
 .chord-now span {
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
   color: var(--muted);
 }
 
@@ -139,7 +139,7 @@
 }
 
 .chart-now > b {
-  font-size: 34px;
+  font-size: calc(34px * var(--ts, 1));
 }
 
 .chart-grid {
@@ -174,7 +174,7 @@
   flex-basis: 0;
   text-align: center;
   font-weight: 650;
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
   border-radius: 6px;
   padding: 3px 0;
   overflow-wrap: anywhere;
@@ -187,7 +187,7 @@
 
 .chart-chord i {
   font-style: normal;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   margin-left: 4px;
 }
 
@@ -256,7 +256,7 @@
   }
 
   .chord-now b {
-    font-size: 22px;
+    font-size: calc(22px * var(--ts, 1));
   }
 }
 
@@ -294,12 +294,12 @@
 
 .rhythm-staff text {
   font-weight: 700;
-  font-size: 21px;
+  font-size: calc(21px * var(--ts, 1));
   text-anchor: middle;
 }
 
 .rhythm-staff text.tuplet {
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   font-style: italic;
 }
 
@@ -364,7 +364,7 @@
 }
 
 .combo {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 650;
 }
 
@@ -377,7 +377,7 @@
 }
 
 .game-card .letter {
-  font-size: 84px;
+  font-size: calc(84px * var(--ts, 1));
   font-weight: 750;
 }
 
@@ -426,7 +426,7 @@
 }
 
 .game-result .big {
-  font-size: 44px;
+  font-size: calc(44px * var(--ts, 1));
   line-height: 1;
 }
 
@@ -442,7 +442,7 @@
 
 .touch-chart text {
   fill: var(--muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
 }
 
 .touch-chart text.off {
@@ -492,7 +492,7 @@
 
 .mini-bars em {
   font-style: normal;
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   color: var(--muted);
 }
 
@@ -512,7 +512,7 @@
 
 .metro-bpm b {
   display: block;
-  font-size: 72px;
+  font-size: calc(72px * var(--ts, 1));
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
@@ -588,12 +588,12 @@
 }
 
 .free-now b {
-  font-size: 44px;
+  font-size: calc(44px * var(--ts, 1));
   line-height: 1.15;
 }
 
 .free-now b.mid {
-  font-size: 26px;
+  font-size: calc(26px * var(--ts, 1));
 }
 
 .free-now .trail {
@@ -655,7 +655,7 @@
   place-items: center;
   border-radius: 50%;
   border: 1px solid var(--line);
-  font-size: 13px;
+  font-size: calc(13px * var(--ts, 1));
 }
 
 .lesson .mark.ok {
@@ -680,11 +680,11 @@
 
 .tool h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts, 1));
 }
 
 .tool h3.ask {
-  font-size: 19px;
+  font-size: calc(19px * var(--ts, 1));
 }
 
 .verdict {
@@ -778,7 +778,7 @@
 .next-main .why {
   margin-top: auto;
   padding-top: 4px;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .recital {
@@ -807,7 +807,7 @@
 }
 
 .days-left b {
-  font-size: 32px;
+  font-size: calc(32px * var(--ts, 1));
   line-height: 1;
 }
 
@@ -853,7 +853,7 @@
 }
 
 .phase {
-  font-size: 12px;
+  font-size: calc(12px * var(--ts, 1));
   color: var(--muted);
 }
 
@@ -894,7 +894,7 @@
 }
 
 .moods button {
-  font-size: 24px;
+  font-size: calc(24px * var(--ts, 1));
   width: 46px;
   height: 44px;
   border: 1px solid transparent;
@@ -920,7 +920,7 @@
 }
 
 .avatar-big {
-  font-size: 30px;
+  font-size: calc(30px * var(--ts, 1));
 }
 
 .mini-bars.fam-week {
@@ -932,7 +932,7 @@
 }
 
 .family .gold {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .cert {
@@ -1024,4 +1024,150 @@
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+}
+
+/* ---- easier to use: keyboard focus, skipping the header, less movement */
+
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:where(.modal, main):focus-visible {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #1d1f24;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+button.brand {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  font-size: calc(19px * var(--ts, 1));
+  cursor: pointer;
+}
+
+.update-badge.link {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.update-badge.link:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- what's new, video, voice */
+
+.whats-new {
+  max-width: 620px;
+}
+
+.whats-list {
+  max-height: min(60vh, 560px);
+  overflow: auto;
+  padding-right: 6px;
+}
+
+.whats-list ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.whats-list li {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.whats-list li > span {
+  font-size: calc(20px * var(--ts, 1));
+  text-align: center;
+}
+
+.video {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  max-height: 56vh;
+  margin: 12px auto;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.video iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.video-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.video-tools .btn.on {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.form .grow {
+  flex: 1 1 260px;
+}
+
+.chip-btn.voice {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.opt select,
+.arrange select {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg3);
+  color: var(--text);
 }

@@ -362,7 +362,7 @@ export function ReportView({ report, song, onClose, onPracticeBars, onAgain, onN
 
   return (
     <div className="modal-back" onClick={onClose}>
-      <div className="modal report" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Session report">
+      <div className="modal report" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Session report: ${report.score} out of 100, ${report.stars} of 3 stars`}>
         <header className="report-head">
           <div>
             <div className="eyebrow">{runInfo(report)}</div>
