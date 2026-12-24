@@ -8,8 +8,8 @@ At a glance:
 | | |
 | --- | --- |
 | ✅ Built and live | 100+ features (below) |
-| ⏳ Agreed and still to build | 1 features, in the order agreed |
-| 🙋 Needs you | 7 things only you can do (2 more already done), and 4 decisions to make before those features are built |
+| ⏳ Agreed and still to build | Nothing: all 41 are built |
+| 🙋 Needs you | 6 things only you can do (2 more already done) |
 
 The top right of the app shows when the version you're running was published. If a newer one is online, it turns into an **Update available** button.
 
@@ -134,6 +134,7 @@ The top right of the app shows when the version you're running was published. If
 - **Metronome**: tap tempo, strong, normal and silent beats, eighths, triplets, sixteenths and swing, a drum kit, gradual speed-up, silent bars that test your inner beat, and saved settings.
 - **Free play and jam**: shows the chord and key as you play. Press **Keep** after a good moment to save it as an idea, listen again, or turn it into sheet music. Or jam with the band over seven chord loops in any key.
 - **Play along with YouTube**: paste a link, slow the video down, repeat a part of it, and see the chords you play under it. Your links are kept.
+- **Play with a friend online**: connect two devices with an invite code and an answer code sent in any chat. Play freely and hear each other, play a duet with one hand each, or a challenge where the best score wins, all on a shared count. A piece your friend doesn’t have is sent along, and there are written messages. The devices talk directly, so it needs no account or server. A few strict work or school networks block this.
 
 ### Reports and progress
 - **Report** after each run:
@@ -174,9 +175,7 @@ The top right of the app shows when the version you're running was published. If
 
 ---
 
-## ⏳ What's left (agreed, in build order)
-
-🙋 marks features that need a decision from you first (see the next section).
+## ✅ The roadmap: all 41 agreed features are built
 
 **Step 2: the 15 features chosen earlier** (1–4 done 13 Oct 2026, 5–10 and 15 done 23 Dec 2026)
 1. ✅ **Your own coach routines**
@@ -239,7 +238,7 @@ The top right of the app shows when the version you're running was published. If
 38. ✅ **Family dashboard**: every player's streak, minutes and recent stars on this device, on one screen.
 39. ✅ **Certificates**: printable certificates for a passed mock exam, 3 stars on a piece, or a long streak.
 40. ✅ **Share a performance**: save a performance and its report as a file; the person you send it to opens it in Pianist.
-41. **Play with a friend online** 🙋: live duets or challenges between devices (needs a server; see below).
+41. ✅ **Play with a friend online**: live duets or challenges between devices, connected directly with invite codes (no server).
 
 ---
 
@@ -256,18 +255,6 @@ The top right of the app shows when the version you're running was published. If
 6. **Try syncing.** Open Settings → **Sync** → **Connect Google Drive** on the live site and sign in with an account that is on the app's test-user list. Then do the same on a second device. If it says the Google Drive API is not switched on, open the Google Cloud console → APIs & Services → Library → **Google Drive API** → **Enable**, and try again. I can't sign in for you, so this part is only tested with a stand-in for Google Drive.
 7. **Copyrighted songs** (for example "Leaves from the Vine" or "Let It Go"): get a legal MIDI or MusicXML file (buy it or download a licensed one) and drag it into the library. You can also transcribe a recording you own. They can't be bundled in the public app.
 8. **Approve actions when Claude Code asks**, such as publishing the site.
-9. **Set up a small server account** for *Play with a friend online* when we get there. Real-time play between two devices needs a relay service. Options include Supabase Realtime, Ably and PartyKit; each has a free tier with limits and may cost money as it grows. You'd create the account, and I'd write the code.
-
-### Decisions before I build these
-
-| Feature | Question for you |
-| --- | --- |
-| Teacher and student lessons | Who is the teacher (you, a real teacher, a family member)? How should lessons travel: as files you send (free, no server), through Google Drive after sync, or with accounts on a server (costs money)? |
-| Backing tracks | Which styles (pop, ballad, waltz, jazz, Latin, rock)? Drums and bass only, or a fuller band? |
-| Audio recording | Keep recordings in the browser (there's a storage limit), or save each one as a file? |
-| Play with a friend online | Which service (free tier first)? Only people you invite with a code, or open matchmaking? Duets only, or challenges too? |
-
-All other features can be built without further input.
 
 ---
 
@@ -297,3 +284,4 @@ All other features can be built without further input.
 | 24 December 2026 | Simplify any piece, add a left hand, what to learn next, recital planner, practice journal, family dashboard and certificates |
 | 24 December 2026 | Play along with YouTube, voice commands, What’s new, app shortcuts, device theme, larger text and accessibility; light theme repaired |
 | 24 December 2026 | Pencil on the sheet music, sharing a performance as a file, and lessons between a teacher and a student |
+| 24 December 2026 | Play with a friend online: live playing, duets, challenges and messages. All 41 planned features are now built |

@@ -1338,3 +1338,47 @@ button.brand {
   background: var(--bg3);
   color: var(--text);
 }
+
+/* ---- playing with a friend */
+
+.code-box {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.code-box textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg3);
+  color: var(--text);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: calc(12px * var(--ts, 1));
+  word-break: break-all;
+  resize: vertical;
+}
+
+.together-score {
+  display: flex;
+  min-height: 240px;
+}
+
+.together-score > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat {
+  max-height: 180px;
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.chat .me b {
+  color: var(--accent-ink);
+}

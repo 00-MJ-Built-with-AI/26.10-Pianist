@@ -3,7 +3,7 @@
 A piano practice web app in the spirit of Harmono: it listens to your real piano (USB/Bluetooth MIDI or the
 microphone), shows real sheet music with falling notes, and coaches you bar by bar.
 
-**[STATUS.md](STATUS.md)**: everything Pianist does today, what's still planned, and what needs your input.
+**[STATUS.md](STATUS.md)**: everything Pianist does today, the finished roadmap, and what needs your input.
 
 ## Run it
 
@@ -112,6 +112,7 @@ metronome with count-in, A–B bar loops (click bars in the score) with automati
 * **Easy to use**: voice commands, app shortcuts, larger text, full keyboard control, light, dark, high-contrast and device themes
 * **Pencil**: draw, highlight and write on the sheet music; saved per piece and printed with it
 * **Lessons and sharing**: assignments, results and feedback between teacher and student, and performances for friends, all as `.pianist` files (no account or server)
+* **Play with a friend online**: live duets, challenges and messages between two devices, connected directly with invite codes
 * **Weekly report** (`src/store/week.ts`, `src/ui/WeekReport.tsx`): Monday to Sunday, worked out from the saved history; printable, and
   offered once at the start of a new week.
 * **Milestones and weekly challenge** (`src/store/milestones.ts`, `challenge.ts`, `achievements.ts`): counted from the history after

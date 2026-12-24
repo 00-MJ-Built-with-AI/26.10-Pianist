@@ -258,6 +258,11 @@ export function readShare(content: string): Shared {
   }
 }
 
+export const songToText = (s: Song) => JSON.stringify(packSong(s));
+export function songFromText(content: string): Song {
+  return readSong(JSON.parse(content));
+}
+
 /* ---------------------------------------------------------------- lessons */
 
 /** How a task went, from the runs since the lesson arrived. */
